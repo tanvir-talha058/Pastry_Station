@@ -1,8 +1,12 @@
 from django.conf.urls.i18n import i18n_patterns
 from django.contrib import admin
 from django.urls import include, path
+from django_otp.admin import OTPAdminSite
 
 from apps.core.views import HomeView, healthz
+
+# Every admin login needs an authenticator token as well as a password.
+admin.site.__class__ = OTPAdminSite
 
 urlpatterns = [
     path("healthz/", healthz, name="healthz"),
