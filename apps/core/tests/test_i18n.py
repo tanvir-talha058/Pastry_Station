@@ -2,6 +2,7 @@ import re
 
 import pytest
 
+from apps.catalogue.seed import seed_catalogue
 from apps.core.tests.factories import CityFactory
 
 pytestmark = pytest.mark.django_db
@@ -51,8 +52,9 @@ def test_home_lists_active_cities_in_current_language(client):
 
 
 def test_home_shows_the_live_cake(client):
+    seed_catalogue()
     html = client.get("/bn/").text
-    assert "js/cake.js" in html
+    assert "js/cake3d.js" in html
     assert "প্রিমিয়াম কোকোনাট" in html
 
 

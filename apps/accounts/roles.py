@@ -1,4 +1,4 @@
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import Group, Permission
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -14,11 +14,20 @@ class Role(models.TextChoices):
     RIDER = "rider", _("Rider")
     FINANCE = "finance", _("Finance")
     MARKETING = "marketing", _("Marketing")
+    VENDOR = "vendor", _("Vendor")
 
 
 def ensure_role_groups() -> None:
     for name in Role.values:
         Group.objects.get_or_create(name=name)
+    # Which orders a vendor or baker sees is limited by their StaffScope.
+    for role, codenames in (
+        (Role.VENDOR, ["view_order", "change_order"]),
+        (Role.PRODUCTION, ["bake_order"]),
+    ):
+        Group.objects.get(name=role).permissions.add(
+            *Permission.objects.filter(content_type__app_label="orders", codename__in=codenames)
+        )
 
 
 def user_has_role(user, role: Role) -> bool:

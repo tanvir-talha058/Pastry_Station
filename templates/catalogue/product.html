@@ -1,0 +1,68 @@
+{% extends "base.html" %}{% load i18n l10n customise %}
+{% block title %}{{ product.name }} | {% translate "Pastry Station" %}{% endblock %}
+{% block description %}{{ product.description|default:product.name }}{% endblock %}
+{% block look %}{{ product.look }}{% endblock %}
+{% block content %}
+<div class="flood builder">
+  <div class="builder-stage vt-cake">
+    <div id="cake" class="cake-stage"><img src="{% cake_picture product.look %}" alt=""></div>
+    <img id="photo" alt="" hidden>
+    <div class="cake-tools"><p class="turn-hint">{% translate "Drag to turn" %}</p></div>
+  </div>
+  <form id="builder" method="post" action="{% url 'basket' %}" data-look="{{ product.look }}" class="builder-panel">
+    {% csrf_token %}
+    <h1 class="text-4xl leading-tight font-bold text-pandan md:text-5xl">{{ product.name }}</h1>
+    {% if product.description %}<p class="mt-2 max-w-[50ch] text-lg">{{ product.description }}</p>{% endif %}
+    <fieldset class="mt-6">
+      <legend class="mb-2 font-semibold">{% translate "Size" %}</legend>
+      <div class="flex flex-wrap gap-2">
+        {% for size in product.sizes %}
+        <label class="relative cursor-pointer">
+          <input type="radio" name="variant" value="{{ size.pk|unlocalize }}" data-price="{{ size.price|unlocalize }}" data-slice="{{ size.is_slice|yesno:'1,' }}" class="peer sr-only"{% if forloop.first %} checked{% endif %}>
+          {% include "partials/_pill.html" with label=size.name %}
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% if designs %}
+    <fieldset id="designs" class="mt-7 min-w-0">
+      <legend class="mb-2 font-semibold">{% translate "Design" %}</legend>
+      <div class="designs">
+        <label class="design">
+          <input type="radio" name="design" value="" class="sr-only"{% if not chosen_design %} checked{% endif %}>
+          <span class="design-photo"><img src="{% cake_picture product.look %}" alt=""></span>
+          <span class="design-name">{% translate "No design" %}</span>
+        </label>
+        {% for design in designs %}
+        <label class="design">
+          <input type="radio" name="design" value="{{ design.pk|unlocalize }}" data-price="{{ design.price|unlocalize }}" data-image="{{ design.image.url }}" data-name="{{ design.name }}" data-decoration="{{ design.decoration }}" data-colour="{{ design.colour }}" class="sr-only"{% if design.pk == chosen_design %} checked{% endif %}>
+          <span class="design-photo"><img src="{{ design.image.url }}" alt="" loading="lazy"></span>
+          <span class="design-name">{{ design.name }}</span>
+          <span class="block text-sm">{% if design.price %}+৳{{ design.price|floatformat:"-2g" }}{% else %}{% translate "Free" %}{% endif %}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% for design in designs %}{% if design.asks or design.description %}
+    <fieldset data-options="{{ design.pk|unlocalize }}" class="mt-6 min-w-0" disabled hidden>
+      <legend class="sr-only">{{ design.name }}</legend>
+      {% if design.description %}<p class="mb-4">{{ design.description }}</p>{% endif %}
+      {% for ask in design.asks %}{% include "catalogue/_ask.html" %}{% endfor %}
+    </fieldset>
+    {% endif %}{% endfor %}
+    {% endif %}
+    <div id="message-field" class="mt-6">
+      <label for="message" class="mb-1 block font-semibold">{% translate "Message on the cake (optional)" %}</label>
+      <input id="message" name="message" maxlength="40" autocomplete="off" class="field">
+    </div>
+    <div class="mt-6">
+      <label for="quantity" class="mb-1 block font-semibold">{% translate "Quantity" %}</label>
+      {% include "partials/_stepper.html" with id="quantity" value=1 %}
+    </div>
+    <div class="builder-bar">
+      <output id="price" for="quantity message" class="font-display text-3xl font-bold text-pandan">৳{{ product.sizes.0.price|floatformat:"-2g" }}</output>
+      <button class="button">{% translate "Add to basket" %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

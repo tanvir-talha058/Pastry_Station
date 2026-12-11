@@ -1,0 +1,16 @@
+{% extends "ops/base.html" %}{% load i18n static %}
+{% block title %}{% translate "Orders" %}{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+  <h1 class="text-3xl font-bold text-pandan">{% translate "Orders" %}</h1>
+  <p id="live" class="live" role="status">{% translate "Live" %}</p>
+  <button type="button" id="sound" class="ops-chip" aria-pressed="false">{% translate "Sound for new orders" %}</button>
+  <form id="filters" class="ml-auto flex w-full gap-3 sm:w-auto" hx-get="{% url 'ops:board' %}" hx-target="#board" hx-push-url="true" hx-include="#day" hx-sync="this:replace" hx-trigger="input changed delay:300ms from:#q, change from:#vendor, submit">
+    {% if vendors %}<select id="vendor" name="vendor" class="max-w-56 min-w-0 sm:min-w-44" aria-label="{% translate 'Vendor' %}"><option value="">{% translate "All vendors" %}</option>{% for v in vendors %}<option value="{{ v.pk|stringformat:'d' }}"{% if v.pk == vendor %} selected{% endif %}>{{ v.name }}</option>{% endfor %}</select>{% endif %}
+    <input id="q" name="q" type="search" value="{{ text }}" class="field min-w-0 sm:min-w-64" placeholder="{% if customers %}{% translate 'Order, name or phone' %}{% else %}{% translate 'Order or cake' %}{% endif %}" aria-label="{% translate 'Search orders' %}">
+  </form>
+</div>
+<div id="board" data-pulse="{% url 'ops:pulse' %}" data-new="{% translate 'New order' %}" data-live="{% translate 'Live' %}" data-offline="{% translate 'Offline. Trying again.' %}" data-undo="{% translate 'Undo' %}" data-yes="{% translate 'Yes' %}" data-sure="{% translate 'This cannot be undone.' %}" data-failed="{% translate 'That did not work. Try again.' %}">{% include "ops/_board.html" %}</div>
+<dialog id="drawer" class="drawer" aria-label="{% translate 'Order' %}"></dialog>
+<div id="toast" class="toast" role="status" hidden><span></span><button type="button"></button></div>
+{% endblock %}

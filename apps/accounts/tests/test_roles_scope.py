@@ -30,14 +30,14 @@ def scoped_staff(*, cities=(), hubs=(), all_locations=False, **kwargs):
 
 
 def test_role_groups_exist_after_migrate():
-    assert len(Role.values) == 8
+    assert len(Role.values) == 9
     assert set(Role.values) <= set(Group.objects.values_list("name", flat=True))
 
 
 def test_ensure_role_groups_idempotent():
     ensure_role_groups()
     call_command("setup_roles")
-    assert Group.objects.filter(name__in=Role.values).count() == 8
+    assert Group.objects.filter(name__in=Role.values).count() == 9
 
 
 def test_ensure_role_groups_restores_missing_group():

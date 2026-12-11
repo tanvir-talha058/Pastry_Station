@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load i18n customise %}
+{% block title %}{{ order.number }} | {% translate "Pastry Station" %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block look %}{% with first=order.items.first %}{{ first.look }}{% endwith %}{% endblock %}
+{% block content %}
+{% with first=order.items.first %}
+<section class="flood">
+  <div class="mx-auto flex max-w-3xl flex-col items-center gap-4 px-5 py-8 text-center">
+    {% if first.design_image %}<img src="{{ first.design_image.url }}" alt="{{ first.design_name }}" class="vt-cake aspect-square w-full max-w-72 rounded-3xl object-cover">
+    {% else %}<div class="cake-stage vt-cake h-72 w-full" data-live="{{ first.look }}"{% if first.is_slice %} data-slice{% endif %} data-message="{{ first.message }}"><img src="{% cake_picture first.look first.is_slice %}" alt=""></div>{% endif %}
+    <h1 class="text-4xl font-bold text-balance">{% if order.status == "received" %}{% blocktranslate with name=order.name %}Thank you, {{ name }}{% endblocktranslate %}{% else %}{{ order.get_status_display }}{% endif %}</h1>
+    {% if order.status != "cancelled" %}<ol class="track">{% for step in order.steps %}<li class="{% if step.is_done %}is-done{% endif %}{% if step.is_now %} is-now{% endif %}"{% if step.is_now %} aria-current="step"{% endif %}>{{ step.label }}</li>{% endfor %}</ol>{% endif %}
+    {% if order.status == "received" %}<p class="max-w-[46ch] text-lg">{% translate "We have your order and will call you to confirm it. Save this page to check on it." %}</p>{% endif %}
+  </div>
+</section>
+{% endwith %}
+<div class="mx-auto max-w-xl px-5 py-8">
+  <dl class="grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-lg [&>dt]:font-semibold">
+    <dt>{% translate "Order" %}</dt><dd>{{ order.number }}</dd>
+    <dt>{% translate "Status" %}</dt><dd>{{ order.get_status_display }}</dd>
+    <dt>{% if order.is_pickup %}{% translate "Collect from" %}{% else %}{% translate "Deliver to" %}{% endif %}</dt><dd>{{ order.place }}</dd>
+    <dt>{% translate "Made by" %}</dt><dd>{{ order.hub.name }}</dd>
+    <dt>{% translate "When" %}</dt><dd>{{ order.date|date:"j F Y" }}, {{ order.start|time:"g:i A" }} – {{ order.end|time:"g:i A" }}</dd>
+  </dl>
+  <ul class="mt-6 grid gap-3 border-t border-husk/15 pt-5 text-lg">
+    {% for item in order.items.all %}<li class="flex justify-between gap-5"><span>{{ item.quantity }} × {{ item.name }}{% include "orders/_details.html" with design_name=item.design_name options=item.options message=item.message %}</span><span class="shrink-0">৳{{ item.total|floatformat:"-2g" }}</span></li>{% endfor %}
+    {% if not order.is_pickup %}<li class="flex justify-between"><span>{% translate "Delivery" %}</span><span>৳{{ order.delivery_fee|floatformat:"-2g" }}</span></li>{% endif %}
+    <li class="mt-2 flex justify-between font-display text-2xl font-bold text-pandan"><span>{% translate "Total" %}</span><span>৳{{ order.total|floatformat:"-2g" }}</span></li>
+  </ul>
+</div>
+{% endblock %}

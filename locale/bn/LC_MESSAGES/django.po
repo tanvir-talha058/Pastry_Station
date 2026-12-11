@@ -33,8 +33,8 @@ msgstr "অনলাইন অর্ডার এখনো চালু হয�
 msgid "Enter a valid Bangladeshi mobile number."
 msgstr "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"
 
-msgid "The hub must be in the same city."
-msgstr "হাবটি একই শহরের হতে হবে।"
+msgid "The vendor must be in the same city."
+msgstr "ভেন্ডরটি একই শহরের হতে হবে।"
 
 msgid "Flavour"
 msgstr "ফ্লেভার"
@@ -54,8 +54,597 @@ msgstr "চকলেট"
 msgid "Vanilla"
 msgstr "ভ্যানিলা"
 
-msgid "This hub still serves zones or pickup points in another city."
-msgstr "এই হাব এখনো অন্য শহরের এলাকা বা পিকআপ পয়েন্টে সেবা দিচ্ছে।"
+msgid "This vendor still serves zones or pickup points in another city."
+msgstr "এই ভেন্ডর এখনো অন্য শহরের এলাকা বা পিকআপ পয়েন্টে সেবা দিচ্ছে।"
 
 msgid "mobile number"
 msgstr "মোবাইল নম্বর"
+
+msgid "Anyone can order, no account needed. Collect it or have it delivered."
+msgstr "যে কেউ অর্ডার করতে পারেন, অ্যাকাউন্ট লাগবে না। নিজে নিয়ে যান অথবা ডেলিভারি নিন।"
+
+msgid "Order this cake"
+msgstr "এই কেক অর্ডার করুন"
+
+msgid "Our cakes"
+msgstr "আমাদের কেক"
+
+msgid "No cakes are on sale right now. Please come back soon."
+msgstr "এখন কোনো কেক নেই। শিগগির আবার আসুন।"
+
+msgid "Size"
+msgstr "সাইজ"
+
+msgid "size"
+msgstr "সাইজ"
+
+msgid "Message on the cake (optional)"
+msgstr "কেকের ওপর লেখা (ঐচ্ছিক)"
+
+msgid "Quantity"
+msgstr "পরিমাণ"
+
+msgid "Add to basket"
+msgstr "বাস্কেটে যোগ করুন"
+
+msgid "Basket"
+msgstr "বাস্কেট"
+
+msgid "Your basket"
+msgstr "আপনার বাস্কেট"
+
+msgid "Remove"
+msgstr "বাদ দিন"
+
+#, python-format
+msgid "Remove %(cake)s"
+msgstr "%(cake)s বাদ দিন"
+
+msgid "Subtotal"
+msgstr "মোট দাম"
+
+msgid "Go to checkout"
+msgstr "চেকআউটে যান"
+
+msgid "Add another cake"
+msgstr "আরেকটি কেক যোগ করুন"
+
+msgid "Your basket is empty."
+msgstr "আপনার বাস্কেট খালি।"
+
+msgid "Choose a cake"
+msgstr "কেক বেছে নিন"
+
+msgid "Choose a place and a day to see times."
+msgstr "সময় দেখতে জায়গা ও দিন বেছে নিন।"
+
+msgid "What time?"
+msgstr "কখন?"
+
+msgid "Crossed-out times are full or too soon."
+msgstr "কাটা দাগ দেওয়া সময়গুলো পূর্ণ অথবা খুব কাছের।"
+
+msgid "Cakes"
+msgstr "কেক"
+
+msgid "Delivery"
+msgstr "ডেলিভারি"
+
+msgid "Free"
+msgstr "ফ্রি"
+
+msgid "Total"
+msgstr "সর্বমোট"
+
+msgid "Checkout"
+msgstr "চেকআউট"
+
+msgid "Nothing to pay now. We will call you to confirm the order and arrange payment."
+msgstr "এখন কিছু দিতে হবে না। অর্ডার নিশ্চিত করতে ও পেমেন্টের ব্যবস্থা করতে আমরা ফোন করব।"
+
+msgid "Place order"
+msgstr "অর্ডার করুন"
+
+#, python-format
+msgid "Thank you, %(name)s"
+msgstr "ধন্যবাদ, %(name)s"
+
+msgid "We have your order and will call you to confirm it. Save this page to check on it."
+msgstr "আপনার অর্ডার পেয়েছি, নিশ্চিত করতে ফোন করব। খোঁজ রাখতে এই পেজটি সেভ করুন।"
+
+msgid "Order"
+msgstr "অর্ডার"
+
+msgid "Status"
+msgstr "অবস্থা"
+
+msgid "Collect from"
+msgstr "যেখান থেকে নেবেন"
+
+msgid "Deliver to"
+msgstr "ডেলিভারির ঠিকানা"
+
+msgid "When"
+msgstr "কখন"
+
+msgid "Received"
+msgstr "অর্ডার পেয়েছি"
+
+msgid "Confirmed"
+msgstr "নিশ্চিত"
+
+msgid "Cancelled"
+msgstr "বাতিল"
+
+msgid "Where should it go?"
+msgstr "কোথায় যাবে?"
+
+msgid "Which day?"
+msgstr "কোন দিন?"
+
+#, python-format
+msgid "Deliver in %(city)s"
+msgstr "%(city)s: ডেলিভারি"
+
+#, python-format
+msgid "Collect in %(city)s"
+msgstr "%(city)s: নিজে নেবেন"
+
+msgid "Choose a time."
+msgstr "সময় বেছে নিন।"
+
+msgid "Your name"
+msgstr "আপনার নাম"
+
+msgid "Mobile number"
+msgstr "মোবাইল নম্বর"
+
+msgid "Delivery address"
+msgstr "ডেলিভারির ঠিকানা"
+
+msgid "Anything we should know? (optional)"
+msgstr "আর কিছু জানাতে চান? (ঐচ্ছিক)"
+
+msgid "Enter the address to deliver to."
+msgstr "ডেলিভারির ঠিকানা লিখুন।"
+
+msgid "That cake could not be added. Check the quantity."
+msgstr "কেকটি যোগ করা যায়নি। পরিমাণ দেখুন।"
+
+msgid "Choose a quantity from 1 to 20."
+msgstr "১ থেকে ২০-এর মধ্যে পরিমাণ দিন।"
+
+msgid "That time is no longer available. Choose another."
+msgstr "এই সময়টি আর নেই। অন্য সময় বেছে নিন।"
+
+msgid "A price has changed. Check the new total, then order again."
+msgstr "দাম বদলেছে। নতুন মোট দেখে আবার অর্ডার করুন।"
+
+#, python-format
+msgid "Nearest vendor: %(vendor)s"
+msgstr "কাছের ভেন্ডর: %(vendor)s"
+
+msgid "Made by"
+msgstr "তৈরি করবে"
+
+msgid "vendor"
+msgstr "ভেন্ডর"
+
+msgid "vendors"
+msgstr "ভেন্ডর"
+
+msgid "Vendor"
+msgstr "ভেন্ডর"
+
+msgid "Coconut cakes, baked to order. Anyone can order, no account needed."
+msgstr "অর্ডার দিলেই বেক করা নারকেল কেক। যে কেউ অর্ডার করতে পারেন, অ্যাকাউন্ট লাগবে না।"
+
+msgid "Main"
+msgstr "মূল মেনু"
+
+msgid "Cut a slice"
+msgstr "স্লাইস কাটুন"
+
+msgid "Pick a design"
+msgstr "ডিজাইন বেছে নিন"
+
+msgid "Choose one from the library, then make it yours."
+msgstr "লাইব্রেরি থেকে একটি বেছে নিজের মতো সাজিয়ে নিন।"
+
+msgid "How to order"
+msgstr "যেভাবে অর্ডার করবেন"
+
+msgid "Choose a cake and its size."
+msgstr "কেক ও সাইজ বেছে নিন।"
+
+msgid "Pick a design and write your message."
+msgstr "ডিজাইন বেছে নিয়ে বার্তা লিখুন।"
+
+msgid "Tell us where and when. The nearest vendor bakes it."
+msgstr "কোথায় ও কখন চান জানান। কাছের ভেন্ডর কেক বানাবে।"
+
+msgid "Design"
+msgstr "ডিজাইন"
+
+msgid "No design"
+msgstr "ডিজাইন ছাড়া"
+
+msgid "None"
+msgstr "কোনোটি নয়"
+
+msgid "(optional)"
+msgstr "(ঐচ্ছিক)"
+
+msgid "Division"
+msgstr "বিভাগ"
+
+msgid "District"
+msgstr "জেলা"
+
+msgid "Choose a division"
+msgstr "বিভাগ বেছে নিন"
+
+msgid "Choose a district"
+msgstr "জেলা বেছে নিন"
+
+msgid "Choose an area"
+msgstr "এলাকা বেছে নিন"
+
+msgid "Area or collection point"
+msgstr "এলাকা বা সংগ্রহের জায়গা"
+
+msgid "coming soon"
+msgstr "শীঘ্রই আসছে"
+
+msgid "Your order"
+msgstr "আপনার অর্ডার"
+
+msgid "Change your basket"
+msgstr "ঝুড়ি বদলান"
+
+msgid "When should it be ready?"
+msgstr "কখন চান?"
+
+msgid "Who is it for?"
+msgstr "কার জন্য?"
+
+msgid "Page not found"
+msgstr "পাতাটি পাওয়া যায়নি"
+
+msgid "The link may be old or mistyped."
+msgstr "লিংকটি পুরোনো বা ভুল হতে পারে।"
+
+msgid "Barishal"
+msgstr "বরিশাল"
+
+msgid "Chattogram"
+msgstr "চট্টগ্রাম"
+
+msgid "Dhaka"
+msgstr "ঢাকা"
+
+msgid "Khulna"
+msgstr "খুলনা"
+
+msgid "Mymensingh"
+msgstr "ময়মনসিংহ"
+
+msgid "Rajshahi"
+msgstr "রাজশাহী"
+
+msgid "Rangpur"
+msgstr "রংপুর"
+
+msgid "Sylhet"
+msgstr "সিলেট"
+
+msgid "district"
+msgstr "জেলা"
+
+msgid "districts"
+msgstr "জেলা"
+
+msgid "division"
+msgstr "বিভাগ"
+
+msgid "That design is no longer available. Choose another."
+msgstr "এই ডিজাইনটি আর নেই। অন্যটি বেছে নিন।"
+
+msgid "Something in your basket is no longer available, so it was removed."
+msgstr "ঝুড়ির একটি কেক আর পাওয়া যাচ্ছে না, তাই সরানো হয়েছে।"
+
+#, python-format
+msgid "Choose an option for: %(name)s"
+msgstr "বেছে নিন: %(name)s"
+
+#, python-format
+msgid "Choose only one option for: %(name)s"
+msgstr "শুধু একটি বেছে নিন: %(name)s"
+
+#, python-format
+msgid "Use fewer words for: %(name)s"
+msgstr "আরও ছোট করে লিখুন: %(name)s"
+
+msgid "Choose an area."
+msgstr "এলাকা বেছে নিন।"
+
+msgid "We do not deliver there yet. Choose another area."
+msgstr "সেখানে এখনো ডেলিভারি নেই। অন্য এলাকা বেছে নিন।"
+
+msgid "Choose a day."
+msgstr "দিন বেছে নিন।"
+
+msgid "Enter your name."
+msgstr "আপনার নাম লিখুন।"
+
+msgid "Enter your mobile number."
+msgstr "মোবাইল নম্বর লিখুন।"
+
+msgid "One fewer"
+msgstr "একটি কমান"
+
+msgid "One more"
+msgstr "একটি বাড়ান"
+
+msgid "Drag to turn"
+msgstr "টেনে ঘোরান"
+
+msgid "Footer"
+msgstr "নিচের মেনু"
+
+msgid "Delivery is added once you choose an area."
+msgstr "এলাকা বেছে নিলে ডেলিভারি খরচ যোগ হবে।"
+
+msgid "Baking"
+msgstr "বানানো হচ্ছে"
+
+msgid "Ready"
+msgstr "তৈরি"
+
+msgid "On the way"
+msgstr "পথে আছে"
+
+msgid "Completed"
+msgstr "সম্পন্ন"
+
+msgid "Collected"
+msgstr "নিয়ে গেছেন"
+
+msgid "Delivered"
+msgstr "পৌঁছে গেছে"
+
+msgid "Confirm"
+msgstr "নিশ্চিত করুন"
+
+msgid "Start baking"
+msgstr "বানানো শুরু"
+
+msgid "Mark ready"
+msgstr "তৈরি হয়েছে"
+
+msgid "Send out"
+msgstr "পাঠিয়ে দিন"
+
+msgid "Cancel order"
+msgstr "অর্ডার বাতিল"
+
+msgid "Late"
+msgstr "দেরি"
+
+msgid "Due today"
+msgstr "আজ দিতে হবে"
+
+msgid "To confirm"
+msgstr "নিশ্চিত করা বাকি"
+
+msgid "Sales today"
+msgstr "আজকের বিক্রি"
+
+msgid "To bake"
+msgstr "বানানো বাকি"
+
+msgid "New"
+msgstr "নতুন"
+
+msgid "This order cannot be moved there."
+msgstr "এই অর্ডার সেখানে নেওয়া যাবে না।"
+
+msgid "Orders"
+msgstr "অর্ডার"
+
+msgid "Sales"
+msgstr "বিক্রি"
+
+msgid "Admin"
+msgstr "অ্যাডমিন"
+
+msgid "Sign out"
+msgstr "সাইন আউট"
+
+msgid "Live"
+msgstr "লাইভ"
+
+msgid "Sound for new orders"
+msgstr "নতুন অর্ডারে শব্দ"
+
+msgid "All vendors"
+msgstr "সব বিক্রেতা"
+
+msgid "Order, name or phone"
+msgstr "অর্ডার, নাম বা ফোন"
+
+msgid "Order or cake"
+msgstr "অর্ডার বা কেক"
+
+msgid "Search orders"
+msgstr "অর্ডার খুঁজুন"
+
+msgid "New order"
+msgstr "নতুন অর্ডার"
+
+msgid "Offline. Trying again."
+msgstr "সংযোগ নেই। আবার চেষ্টা চলছে।"
+
+msgid "Undo"
+msgstr "ফিরিয়ে নিন"
+
+msgid "Yes"
+msgstr "হ্যাঁ"
+
+msgid "This cannot be undone."
+msgstr "এটি আর ফেরানো যাবে না।"
+
+msgid "That did not work. Try again."
+msgstr "কাজ হয়নি। আবার চেষ্টা করুন।"
+
+msgid "Day"
+msgstr "দিন"
+
+msgid "All open"
+msgstr "সব চলমান"
+
+msgid "Today"
+msgstr "আজ"
+
+msgid "Collects"
+msgstr "নিজে নেবেন"
+
+msgid "Close"
+msgstr "বন্ধ করুন"
+
+msgid "Customer note"
+msgstr "ক্রেতার কথা"
+
+msgid "Customer"
+msgstr "ক্রেতা"
+
+msgid "Print"
+msgstr "প্রিন্ট"
+
+msgid "Average order"
+msgstr "গড় অর্ডার"
+
+msgid "By day ordered"
+msgstr "অর্ডারের দিন অনুযায়ী"
+
+msgid "Show as a table"
+msgstr "টেবিলে দেখুন"
+
+msgid "Cakes sold"
+msgstr "বিক্রি হওয়া কেক"
+
+msgid "Designs chosen"
+msgstr "বেছে নেওয়া ডিজাইন"
+
+msgid "Sales by vendor"
+msgstr "বিক্রেতা অনুযায়ী বিক্রি"
+
+msgid "None in this period."
+msgstr "এই সময়ে কিছু নেই।"
+
+msgid "Open the order board"
+msgstr "অর্ডার বোর্ড খুলুন"
+
+msgid "See sales"
+msgstr "বিক্রি দেখুন"
+
+#, python-format
+msgid "Back to %(status)s"
+msgstr "আবার: %(status)s"
+
+#, python-format
+msgid "Places taken at %(vendor)s"
+msgstr "%(vendor)s: বুকিং"
+
+#, python-format
+msgid "%(n)s days"
+msgstr "%(n)s দিন"
+
+#, python-format
+msgid "%(n)s%% more than the period before"
+msgstr "আগের সময়ের চেয়ে %(n)s%% বেশি"
+
+#, python-format
+msgid "%(n)s%% less than the period before"
+msgstr "আগের সময়ের চেয়ে %(n)s%% কম"
+
+msgid "Cake designs"
+msgstr "কেকের ডিজাইন"
+
+msgid "Designs"
+msgstr "ডিজাইন"
+
+msgid "Open a design to turn it, try it on any cake and write your message."
+msgstr "ডিজাইন খুলে ঘুরিয়ে দেখুন, যেকোনো কেকে বসান, নিজের কথা লিখুন।"
+
+msgid "Occasion"
+msgstr "উপলক্ষ"
+
+msgid "All designs"
+msgstr "সব ডিজাইন"
+
+msgid "Sort designs"
+msgstr "ডিজাইন সাজান"
+
+msgid "Featured first"
+msgstr "বাছাই করা আগে"
+
+msgid "Lowest price first"
+msgstr "কম দাম আগে"
+
+msgid "Highest price first"
+msgstr "বেশি দাম আগে"
+
+msgid "Try it in 3D"
+msgstr "3D-তে দেখুন"
+
+msgid "No designs yet. You can still order any cake."
+msgstr "এখনো ডিজাইন নেই। যেকোনো কেক অর্ডার করতে পারেন।"
+
+msgid "Cake"
+msgstr "কেক"
+
+msgid "Colour"
+msgstr "রং"
+
+msgid "Choose this design"
+msgstr "এই ডিজাইন নিন"
+
+msgid "See all designs"
+msgstr "সব ডিজাইন দেখুন"
+
+msgid "Birthday"
+msgstr "জন্মদিন"
+
+msgid "Wedding"
+msgstr "বিয়ে"
+
+msgid "Anniversary"
+msgstr "বার্ষিকী"
+
+msgid "Eid"
+msgstr "ঈদ"
+
+msgid "New baby"
+msgstr "নতুন অতিথি"
+
+msgid "Any day"
+msgstr "যেকোনো দিন"
+
+msgid "Red Velvet"
+msgstr "রেড ভেলভেট"
+
+msgid "Mango"
+msgstr "ম্যাংগো"
+
+msgid "Strawberry"
+msgstr "স্ট্রবেরি"
+
+msgid "Blueberry"
+msgstr "ব্লুবেরি"
+
+msgid "Coffee"
+msgstr "কফি"
+
+msgid "colour"
+msgstr "রং"

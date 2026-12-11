@@ -2,7 +2,7 @@ from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -17,25 +17,77 @@ class TimeStampedModel(models.Model):
 
 
 class City(TimeStampedModel):
+    """A district. Customers can choose it once it is active and has a place to serve."""
+
+    class Division(models.TextChoices):
+        BARISHAL = "barishal", _("Barishal")
+        CHATTOGRAM = "chattogram", _("Chattogram")
+        DHAKA = "dhaka", _("Dhaka")
+        KHULNA = "khulna", _("Khulna")
+        MYMENSINGH = "mymensingh", _("Mymensingh")
+        RAJSHAHI = "rajshahi", _("Rajshahi")
+        RANGPUR = "rangpur", _("Rangpur")
+        SYLHET = "sylhet", _("Sylhet")
+
+    division = models.CharField(_("division"), max_length=20, choices=Division.choices)
     name = models.CharField(_("name"), max_length=100)
     slug = models.SlugField(unique=True)
 
     class Meta:
         ordering = ["name"]
-        verbose_name_plural = "cities"
+        verbose_name = _("district")
+        verbose_name_plural = _("districts")
 
     def __str__(self):
         return self.name
 
 
-class Hub(TimeStampedModel):
-    city = models.ForeignKey(City, on_delete=models.PROTECT, related_name="hubs")
+class Located(models.Model):
+    """Something with a point on the map, used to find the nearest vendor."""
+
+    latitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(-90), MaxValueValidator(90)],
+        help_text="From Google Maps: right-click the spot and copy the first number.",
+    )
+    longitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(-180), MaxValueValidator(180)],
+        help_text="The second number.",
+    )
+
+    class Meta:
+        abstract = True
+
+    @property
+    def has_coordinates(self):
+        return self.latitude is not None and self.longitude is not None
+
+    def clean(self):
+        super().clean()
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValidationError(_("Enter both the latitude and the longitude, or neither."))
+
+
+class Hub(Located, TimeStampedModel):
+    """A vendor: it makes the orders for the locations nearest to it."""
+
+    city = models.ForeignKey(
+        City, on_delete=models.PROTECT, related_name="hubs", verbose_name=_("district")
+    )
     name = models.CharField(_("name"), max_length=100)
     slug = models.SlugField(unique=True)
     address = models.TextField(_("address"), blank=True)
 
     class Meta:
         ordering = ["name"]
+        verbose_name = _("vendor")
 
     def __str__(self):
         return self.name
@@ -47,14 +99,16 @@ class Hub(TimeStampedModel):
             or self.pickup_points.exclude(city_id=self.city_id).exists()
         ):
             raise ValidationError(
-                {"city": _("This hub still serves zones or pickup points in another city.")}
+                {"city": _("This vendor still serves zones or pickup points in another city.")}
             )
 
 
 class HubServedLocation(TimeStampedModel):
-    """A place customers choose. Its hub decides where their order is made."""
+    """A place customers choose."""
 
-    city = models.ForeignKey(City, on_delete=models.PROTECT, related_name="%(class)ss")
+    city = models.ForeignKey(
+        City, on_delete=models.PROTECT, related_name="%(class)ss", verbose_name=_("district")
+    )
     name = models.CharField(_("name"), max_length=100)
 
     class Meta:
@@ -67,11 +121,20 @@ class HubServedLocation(TimeStampedModel):
     def clean(self):
         super().clean()
         if self.hub_id and self.city_id and self.hub.city_id != self.city_id:
-            raise ValidationError({"hub": _("The hub must be in the same city.")})
+            raise ValidationError({"hub": _("The vendor must be in the same city.")})
 
 
-class Zone(HubServedLocation):
-    hub = models.ForeignKey(Hub, on_delete=models.PROTECT, related_name="zones")
+class Zone(Located, HubServedLocation):
+    # Orders go to the nearest vendor (see routing.vendor_for) unless one is set here.
+    hub = models.ForeignKey(
+        Hub,
+        on_delete=models.PROTECT,
+        related_name="zones",
+        null=True,
+        blank=True,
+        verbose_name=_("always use this vendor"),
+        help_text="Leave empty to send orders to the nearest vendor.",
+    )
     delivery_fee = models.DecimalField(
         _("delivery fee (BDT)"), max_digits=12, decimal_places=2, validators=[MinValueValidator(0)]
     )
@@ -86,7 +149,9 @@ class Zone(HubServedLocation):
 
 
 class PickupPoint(HubServedLocation):
-    hub = models.ForeignKey(Hub, on_delete=models.PROTECT, related_name="pickup_points")
+    hub = models.ForeignKey(
+        Hub, on_delete=models.PROTECT, related_name="pickup_points", verbose_name=_("vendor")
+    )
     address = models.TextField(_("address"), blank=True)
 
 

@@ -1,0 +1,1 @@
+{% load i18n %}{% if change %}{% with n=change.percent %}<dd class="change">{% if change.is_up %}▲ {% blocktranslate %}{{ n }}% more than the period before{% endblocktranslate %}{% else %}▼ {% blocktranslate %}{{ n }}% less than the period before{% endblocktranslate %}{% endif %}</dd>{% endwith %}{% endif %}

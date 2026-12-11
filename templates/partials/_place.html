@@ -1,0 +1,30 @@
+{% load i18n l10n %}
+<fieldset class="min-w-0">
+  <legend class="mb-3 font-display text-2xl font-bold text-pandan">{% translate "Where should it go?" %}</legend>
+  <div id="narrow" class="mb-5 grid gap-5 sm:grid-cols-2" hidden>
+    <div>
+      <label for="division" class="mb-1 block font-semibold">{% translate "Division" %}</label>
+      <select id="division" autocomplete="off">
+        <option value="">{% translate "Choose a division" %}</option>
+        {% for division in form.divisions %}<option value="{{ division.value }}"{% if not division.is_open %} disabled{% endif %}>{{ division.name }}{% if not division.is_open %} ({% translate "coming soon" %}){% endif %}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="district" class="mb-1 block font-semibold">{% translate "District" %}</label>
+      <select id="district" autocomplete="off">
+        <option value="">{% translate "Choose a district" %}</option>
+        {% for division in form.divisions %}{% for district in division.districts %}<option value="{{ district.id|unlocalize }}" data-division="{{ division.value }}"{% if not district.is_open %} disabled{% endif %}>{{ district.name }}{% if not district.is_open %} ({% translate "coming soon" %}){% endif %}</option>{% endfor %}{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="mb-5">
+    <label for="id_place" class="mb-1 block font-semibold">{{ form.place.label }}</label>
+    <select id="id_place" name="place" required>
+      <option value="">{% translate "Choose an area" %}</option>
+      {% for group in form.place_groups %}<optgroup label="{{ group.label }}" data-district="{{ group.district|unlocalize }}">
+        {% for value, label in group.places %}<option value="{{ value }}"{% if form.place.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </optgroup>{% endfor %}
+    </select>
+    {% for error in form.place.errors %}<p class="error">{{ error }}</p>{% endfor %}
+  </div>
+</fieldset>

@@ -1,0 +1,8 @@
+{% extends "admin/change_form.html" %}
+{% block submit_buttons_bottom %}
+{% if next_statuses %}
+<div class="submit-row">
+  {% for status in next_statuses %}<input type="submit" name="_status_{{ status.value }}" value="{{ status.label }}"{% if status.value == "confirmed" %} class="default"{% endif %}>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

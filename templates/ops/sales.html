@@ -1,0 +1,31 @@
+{% extends "ops/base.html" %}{% load i18n %}
+{% block title %}{% translate "Sales" %}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-6xl">
+  <div class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+    <h1 class="text-3xl font-bold text-pandan">{% translate "Sales" %}</h1>
+    <div class="ml-auto flex flex-wrap gap-2">
+      {% for p in periods %}<a class="ops-chip" href="{% querystring days=p %}"{% if p == period %} aria-current="true"{% endif %}>{% blocktranslate with n=p %}{{ n }} days{% endblocktranslate %}</a>{% endfor %}
+      {% if vendors|length > 1 %}<form><input type="hidden" name="days" value="{{ period }}"><select name="vendor" onchange="this.form.submit()" aria-label="{% translate 'Vendor' %}"><option value="">{% translate "All vendors" %}</option>{% for v in vendors %}<option value="{{ v.pk|stringformat:'d' }}"{% if v.pk == vendor %} selected{% endif %}>{{ v.name }}</option>{% endfor %}</select></form>{% endif %}
+    </div>
+  </div>
+  <dl class="stats">
+    <div><dt>{% translate "Sales" %}</dt><dd>৳{{ total.sales|floatformat:"-2g" }}</dd>{% include "ops/_change.html" with change=change.sales %}</div>
+    <div><dt>{% translate "Orders" %}</dt><dd>{{ total.orders }}</dd>{% include "ops/_change.html" with change=change.orders %}</div>
+    <div><dt>{% translate "Average order" %}</dt><dd>৳{{ average|floatformat:"0g" }}</dd></div>
+  </dl>
+  <section class="mt-6">
+    <div class="flex flex-wrap items-center gap-3"><h2 id="chart-title" class="text-2xl font-bold text-pandan">{% translate "By day ordered" %}</h2>
+      <div class="ml-auto flex gap-2"><button type="button" class="ops-chip" data-metric="sales" aria-pressed="true">{% translate "Sales" %}</button><button type="button" class="ops-chip" data-metric="orders" aria-pressed="false">{% translate "Orders" %}</button></div></div>
+    <div id="chart" class="chart" tabindex="0" role="img" aria-labelledby="chart-title" data-orders="{% translate 'Orders' %}" data-sales="{% translate 'Sales' %}"></div>
+    {{ chart|json_script:"chart-data" }}
+    <details class="mt-2"><summary class="min-h-11 cursor-pointer py-2 underline">{% translate "Show as a table" %}</summary>
+      <table class="w-full max-w-xl text-left"><thead><tr><th>{% translate "Day" %}</th><th class="text-right">{% translate "Orders" %}</th><th class="text-right">{% translate "Sales" %}</th></tr></thead><tbody>{% for row in chart %}<tr class="border-t border-husk/15"><td>{{ row.date|date:"j M Y" }}</td><td class="text-right">{{ row.orders }}</td><td class="text-right">৳{{ row.sales|floatformat:"-2g" }}</td></tr>{% endfor %}</tbody></table></details>
+  </section>
+  <div class="mt-8 grid gap-10 md:grid-cols-2">
+    {% translate "Cakes sold" as t %}{% include "ops/_bars.html" with title=t rows=cakes %}
+    {% translate "Designs chosen" as t %}{% include "ops/_bars.html" with title=t rows=designs %}
+    {% if by_vendor %}{% translate "Sales by vendor" as t %}{% include "ops/_bars.html" with title=t rows=by_vendor money=True %}{% endif %}
+  </div>
+</div>
+{% endblock %}

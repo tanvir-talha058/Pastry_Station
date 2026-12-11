@@ -1,0 +1,5 @@
+{% load i18n %}<div class="stepper" data-stepper>
+  <button type="button" data-step="-1" aria-label="{% translate 'One fewer' %}">−</button>
+  <input id="{{ id }}" name="quantity" type="number" inputmode="numeric" min="1" max="20" value="{{ value }}" required{% if auto %} onchange="this.form.requestSubmit()"{% endif %}>
+  <button type="button" data-step="1" aria-label="{% translate 'One more' %}">+</button>
+</div>

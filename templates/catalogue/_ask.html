@@ -1,0 +1,26 @@
+{% load i18n l10n customise %}{% with name=design.pk|field_name:ask.pk %}
+{% if ask.kind == "text" %}
+<div class="mb-5">
+  <label for="{{ name }}" class="mb-1 block font-semibold">{{ ask.name }}{% if ask.price %} (+৳{{ ask.price|floatformat:"-2g" }}){% endif %}{% if not ask.required %} <span class="font-normal">{% translate "(optional)" %}</span>{% endif %}</label>
+  <input id="{{ name }}" name="{{ name }}" maxlength="60" autocomplete="off" data-price="{{ ask.price|unlocalize }}" class="field"{% if ask.required %} required{% endif %}>
+</div>
+{% elif ask.options %}
+<fieldset class="mb-5 min-w-0">
+  <legend class="mb-2 font-semibold">{{ ask.name }}{% if not ask.required %} <span class="font-normal">{% translate "(optional)" %}</span>{% endif %}</legend>
+  <div class="flex flex-wrap gap-2">
+    {% if ask.kind == "one" and not ask.required %}
+    <label class="relative cursor-pointer">
+      <input type="radio" name="{{ name }}" value="" class="peer sr-only" checked>
+      {% translate "None" as none %}{% include "partials/_pill.html" with label=none %}
+    </label>
+    {% endif %}
+    {% for option in ask.options %}
+    <label class="relative cursor-pointer">
+      <input type="{% if ask.kind == 'one' %}radio{% else %}checkbox{% endif %}" name="{{ name }}" value="{{ option.pk|unlocalize }}" data-price="{{ option.price|unlocalize }}" data-colour="{{ option.colour }}" class="peer sr-only"{% if ask.kind == "one" and ask.required %} required{% if forloop.first %} checked{% endif %}{% endif %}>
+      {% if option.price %}{% with extra=option.price|floatformat:"-2g" %}{% include "partials/_pill.html" with label=option.name|add:" +৳"|add:extra colour=option.colour %}{% endwith %}{% else %}{% include "partials/_pill.html" with label=option.name colour=option.colour %}{% endif %}
+    </label>
+    {% endfor %}
+  </div>
+</fieldset>
+{% endif %}
+{% endwith %}

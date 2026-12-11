@@ -4,8 +4,8 @@
 fields; details are settled in the sprint that builds it. Roles and permissions use Django's `Group`
 and `Permission`. "Outlet" in the BRD is `HUB`.
 
-Every zone and pickup point belongs to exactly one hub, so where the customer wants the cake decides
-which hub makes it.
+A city is a district, in one of the eight divisions. A hub is a vendor. A delivery goes to the nearest open vendor in the customer's city, measured between
+the zone's and vendor's coordinates, unless the zone names one. A pickup point belongs to one vendor.
 
 ```mermaid
 erDiagram
@@ -13,10 +13,11 @@ erDiagram
     CITY ||--o{ HUB : has
     CITY ||--o{ ZONE : has
     CITY ||--o{ PICKUP_POINT : has
-    HUB ||--o{ ZONE : serves
+    HUB |o--o{ ZONE : "pinned to"
     HUB ||--o{ PICKUP_POINT : serves
     USER |o--o{ AUDIT_LOG : acts
     CITY {
+        string division "one of 8"
         string name "en and bn"
         slug slug UK
         bool is_active
@@ -26,11 +27,15 @@ erDiagram
         string name "en and bn"
         slug slug UK
         text address
+        decimal latitude
+        decimal longitude
         bool is_active
     }
     ZONE {
         fk city
-        fk hub "same city"
+        fk hub "empty means nearest"
+        decimal latitude
+        decimal longitude
         string name "en and bn, unique in city"
         decimal delivery_fee "0 or more"
         bool is_active
@@ -91,15 +96,29 @@ erDiagram
     PRODUCT ||--o{ CITY_AVAILABILITY : limits
     CITY ||--o{ CITY_AVAILABILITY : limits
     PRODUCT }o--o{ ALLERGEN : contains
-    PRODUCT }o--o{ CUSTOMIZATION_OPTION : offers
+    DESIGN }o--o{ PRODUCT : "goes on"
+    DESIGN }o--o{ CUSTOMISATION : asks
+    CUSTOMISATION ||--o{ CHOICE : offers
     VARIANT {
         fk product
         string size "weight or slice"
         decimal price "never derived from weight"
     }
-    CUSTOMIZATION_OPTION {
-        string kind "shape, colour, topper, candles"
-        decimal price_delta
+    DESIGN {
+        string name "en and bn"
+        string image
+        decimal price "added to the cake"
+    }
+    CUSTOMISATION {
+        string name "en and bn"
+        string kind "one, many or text"
+        bool required
+        decimal price "for text"
+    }
+    CHOICE {
+        fk customisation
+        string name "en and bn"
+        decimal price "added"
     }
 
     %% scheduling (planned, S2)

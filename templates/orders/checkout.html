@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Checkout" %} | {% translate "Pastry Station" %}{% endblock %}
+{% block content %}
+<div class="mx-auto grid max-w-7xl gap-x-16 gap-y-6 px-5 py-10 md:grid-cols-[3fr_2fr] md:px-8">
+  <h1 class="text-4xl font-bold text-pandan md:col-span-2 md:text-5xl">{% translate "Checkout" %}</h1>
+  <aside class="self-start rounded-3xl bg-water p-6 md:sticky md:top-6 md:order-last" aria-labelledby="summary">
+    <h2 id="summary" class="text-2xl font-bold text-pandan">{% translate "Your order" %}</h2>
+    <ul class="mt-3 grid gap-3">
+      {% for line in lines %}
+      <li class="flex justify-between gap-4">
+        <span><span class="font-semibold">{{ line.quantity }} × {{ line.variant }}</span>{% include "orders/_details.html" with design_name=line.design.name options=line.options message=line.message %}</span>
+        <span class="shrink-0">৳{{ line.total|floatformat:"-2g" }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <a href="{% url 'basket' %}" class="mt-4 inline-flex min-h-11 items-center underline">{% translate "Change your basket" %}</a>
+  </aside>
+  <form id="checkout" method="post" novalidate class="min-w-0">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<p class="error mb-5" role="alert">{{ error }}</p>{% endfor %}
+    {% include "partials/_place.html" %}
+    <div id="address-field">{% include "partials/_field.html" with field=form.address %}</div>
+    <h2 class="mt-9 mb-3 text-2xl font-bold text-pandan">{% translate "Who is it for?" %}</h2>
+    {% include "partials/_field.html" with field=form.name %}
+    {% include "partials/_field.html" with field=form.phone %}
+    {% include "partials/_field.html" with field=form.note %}
+    <h2 class="mt-9 mb-3 text-2xl font-bold text-pandan">{% translate "When should it be ready?" %}</h2>
+    {% include "partials/_field.html" with field=form.date %}
+    <div id="slots" aria-live="polite" class="mb-5" hx-get="{% url 'slots' %}" hx-include="#id_place, #id_date, [name=slot]" hx-trigger="load, change from:#id_place, change from:#id_date">
+      {% include "orders/_slots.html" %}
+    </div>
+    {% for error in form.slot.errors %}<p class="error mb-5">{{ error }}</p>{% endfor %}
+    {% if not form.slot.errors and not form.place.errors and not form.date.errors %}{% for error in form.expected_total.errors %}<p class="error mb-5">{{ error }}</p>{% endfor %}{% endif %}
+    <p class="mb-5">{% translate "Nothing to pay now. We will call you to confirm the order and arrange payment." %}</p>
+    <button class="button w-full">{% translate "Place order" %}</button>
+  </form>
+</div>
+{% endblock %}

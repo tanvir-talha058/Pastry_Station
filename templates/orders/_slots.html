@@ -1,0 +1,24 @@
+{% load i18n %}
+{% if not quote %}
+<p>{% translate "Choose a place and a day to see times." %}</p>
+{% else %}
+<p class="mb-4">{% blocktranslate with vendor=vendor.name %}Nearest vendor: {{ vendor }}{% endblocktranslate %}</p>
+<fieldset>
+  <legend class="mb-2 font-semibold">{% translate "What time?" %}</legend>
+  <div class="flex flex-wrap gap-2">
+    {% for slot, open in slots %}
+    <label class="relative cursor-pointer">
+      <input type="radio" name="slot" value="{{ slot.pk }}" class="peer sr-only"{% if not open %} disabled{% elif chosen == slot.pk|stringformat:"d" %} checked{% endif %}>
+      {% include "orders/_time_pill.html" with start=slot.start end=slot.end %}
+    </label>
+    {% endfor %}
+  </div>
+  <p class="mt-2">{% translate "Crossed-out times are full or too soon." %}</p>
+</fieldset>
+<dl class="mt-6 grid grid-cols-2 gap-y-1 text-lg [&>dd]:text-right">
+  <dt>{% translate "Cakes" %}</dt><dd>৳{{ quote.subtotal|floatformat:"-2g" }}</dd>
+  <dt>{% translate "Delivery" %}</dt><dd>{% if quote.delivery_fee %}৳{{ quote.delivery_fee|floatformat:"-2g" }}{% else %}{% translate "Free" %}{% endif %}</dd>
+  <dt class="font-display text-2xl font-bold text-pandan">{% translate "Total" %}</dt><dd class="font-display text-2xl font-bold text-pandan">৳{{ quote.total|floatformat:"-2g" }}</dd>
+</dl>
+<input type="hidden" name="expected_total" value="{{ expected_total }}">
+{% endif %}

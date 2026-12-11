@@ -4,7 +4,7 @@
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
   {% for language in languages %}
   {% if language.code != LANGUAGE_CODE %}
-  <button name="language" value="{{ language.code }}" lang="{{ language.code }}" class="min-h-11 cursor-pointer px-3 font-semibold text-pandan underline underline-offset-4">{{ language.name_local }}</button>
+  <button name="language" value="{{ language.code }}" lang="{{ language.code }}" class="min-h-11 cursor-pointer px-2 font-semibold underline underline-offset-4">{{ language.name_local }}</button>
   {% endif %}
   {% endfor %}
 </form>

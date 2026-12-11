@@ -1,27 +1,52 @@
-{% load static i18n tailwind_cli %}<!doctype html>
+{% load static i18n tailwind_cli customise %}<!doctype html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% translate "Pastry Station" %}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{% translate "Coconut cakes, baked to order. Anyone can order, no account needed." %}{% endblock %}">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700&family=Hind+Siliguri:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap">
   {% tailwind_css %}
+  <script type="importmap">{"imports": {"three": "{% static 'vendor/three/three.module.min.js' %}", "three-room": "{% static 'vendor/three/RoomEnvironment.js' %}", "cake-decorations": "{% static 'js/decorations.js' %}"}}</script>
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
   <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
   {% block extra_head %}{% endblock %}
 </head>
-<body class="flex min-h-dvh flex-col" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-coconut focus:p-3">{% translate "Skip to content" %}</a>
-  <header class="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4">
-    <a href="{% url 'home' %}" class="font-display text-2xl font-bold text-pandan">{% translate "Pastry Station" %}</a>
-    {% include "partials/_language_switcher.html" %}
+<body class="flex min-h-dvh flex-col" data-look="{% block look %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-coconut focus:p-3">{% translate "Skip to content" %}</a>
+  <header class="flood relative z-20">
+    <div class="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-3 min-[24rem]:px-5 md:px-8">
+      <a href="{% url 'home' %}" class="flex min-h-11 items-center font-display text-lg leading-none whitespace-nowrap min-[24rem]:text-xl font-bold sm:text-2xl">{% translate "Pastry Station" %}</a>
+      <nav class="flex items-center gap-1 sm:gap-3" aria-label="{% translate 'Main' %}">
+        <a href="{% url 'home' %}#cakes" class="hidden min-h-11 items-center px-3 font-semibold sm:flex">{% translate "Cakes" %}</a>
+        <a href="{% url 'designs' %}" class="hidden min-h-11 items-center px-3 font-semibold sm:flex">{% translate "Designs" %}</a>
+        {% include "partials/_language_switcher.html" %}
+        <a href="{% url 'basket' %}" class="flex min-h-11 items-center gap-2 rounded-full bg-(--ink) px-3 font-semibold text-(--flood) min-[24rem]:px-4 sm:px-5">{% translate "Basket" %}{% if basket_count %} <span class="grid h-6 min-w-6 place-items-center rounded-full bg-icing px-1.5 text-sm text-white">{{ basket_count }}</span>{% endif %}</a>
+      </nav>
+    </div>
   </header>
-  <main id="main" class="grow">{% block content %}{% endblock %}</main>
+  <main id="main" class="grow">
+    {% for message in messages %}<p role="alert" class="error mx-auto max-w-3xl px-5 py-3">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}</main>
   <footer class="bg-pandan text-coconut">
-    <p class="mx-auto max-w-6xl px-5 py-6">{% translate "Pastry Station is a Coconut Station business." %}</p>
+    <div class="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-6 px-5 py-10 md:px-8">
+      <p class="font-display text-4xl font-bold md:text-6xl">{% translate "Pastry Station" %}</p>
+      <div>
+        <nav class="-mx-3 flex flex-wrap" aria-label="{% translate 'Footer' %}">
+          <a href="{% url 'home' %}#cakes" class="flex min-h-11 items-center px-3 underline underline-offset-4">{% translate "Cakes" %}</a>
+          <a href="{% url 'designs' %}" class="flex min-h-11 items-center px-3 underline underline-offset-4">{% translate "Designs" %}</a>
+          <a href="{% url 'home' %}#how" class="flex min-h-11 items-center px-3 underline underline-offset-4">{% translate "How to order" %}</a>
+          <a href="{% url 'basket' %}" class="flex min-h-11 items-center px-3 underline underline-offset-4">{% translate "Basket" %}</a>
+        </nav>
+        <p class="mt-2">{% translate "Pastry Station is a Coconut Station business." %}</p>
+      </div>
+    </div>
   </footer>
+  {% cake_pictures as pictures %}{{ pictures|json_script:"cake-pictures" }}
+  <script src="{% static 'js/shop.js' %}" data-cake3d="{% static 'js/cake3d.js' %}"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,34 @@
+{% load static i18n tailwind_cli %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}{% endblock %} | {% translate "Pastry Station" %}</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap">
+  {% tailwind_css %}
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/ops.js' %}" defer></script>
+</head>
+<body class="ops" hx-history="false" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-coconut focus:p-3">{% translate "Skip to content" %}</a>
+  <header class="ops-header">
+    <a href="{% url 'ops:board' %}" class="hidden min-h-11 items-center sm:flex font-display text-xl leading-none font-bold">{% translate "Pastry Station" %}</a>
+    <nav class="flex flex-wrap items-center" aria-label="{% translate 'Main' %}">
+      {% url 'ops:board' as board_url %}{% url 'ops:sales' as sales_url %}
+      <a href="{{ board_url }}" class="ops-tab"{% if request.path == board_url %} aria-current="page"{% endif %}>{% translate "Orders" %}</a>
+      {% if perms.orders.change_order %}<a href="{{ sales_url }}" class="ops-tab"{% if request.path == sales_url %} aria-current="page"{% endif %}>{% translate "Sales" %}</a>
+      <a href="{% url 'admin:index' %}" class="ops-tab">{% translate "Admin" %}</a>{% endif %}
+    </nav>
+    <div class="ml-auto flex items-center gap-2">
+      <span class="hidden sm:inline">{{ request.user.get_short_name }}</span>
+      {% include "partials/_language_switcher.html" %}
+      <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button class="min-h-11 cursor-pointer px-2 underline underline-offset-4">{% translate "Sign out" %}</button></form>
+    </div>
+  </header>
+  <main id="main" class="px-4 py-5 md:px-8">{% block content %}{% endblock %}</main>
+</body>
+</html>

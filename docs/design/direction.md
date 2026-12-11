@@ -1,24 +1,24 @@
 # Design direction
 
-Professional, clean and minimal, with one exceptional thing: **the cake on screen is live.** It is
-drawn in code (`static/js/cake.js`) and changes as the customer chooses. Icing pipes itself on, the
-cake grows with the weight, round becomes square, the message is written in Bangla or English, and
-dragging turns it. Everything around it stays quiet.
+Professional and quiet, with one exceptional thing: **a 3D cake that answers the customer**
+(`static/js/cake3d.js`). They turn it, cut it, and see their message written on it. Each flavour floods
+the screen with its own colour, with its name set huge behind the cake. The flood colours are the
+`[data-look]` rules in `assets/css/source.css`.
 
-The clickable prototype is `wireframes/index.html`.
+`static/img/cakes` holds pictures of the same cakes, used for thumbnails, while the 3D loads, and where
+WebGL is missing. After changing how cakes look, save new ones with `photograph()` in `cake3d.js`.
 
 ## Colour
 
 | Token | Value | Use |
 |---|---|---|
-| `coconut` | `#fbfdfa` | Page ground |
-| `pandan` | `#0e4b34` | Headings, selected choices, footer |
-| `husk` | `#3b2418` | Body text |
-| `icing` | `#c4185a` | The main action on a screen, and nothing else |
-| `icing-dark` | `#9c0f45` | Hover, error text |
-| `water` | `#dff1dc` | Default tint |
+| `coconut` | `#fafbf8` | Page ground |
+| `pandan` | `#2f5d50` | Headings, selected choices, footer |
+| `husk` | `#40382f` | Body text |
+| `icing` | `#b24c6b` | The main action on a screen, and nothing else |
+| `icing-dark` | `#933a57` | Hover, error text |
+| `water` | `#e8f1ea` | Default tint |
 
-Each flavour has a flat tint that fills the area behind its cake. The tints are in `cake.js`.
 
 ## Type
 
@@ -35,18 +35,17 @@ Motion answers what the customer did. Nothing moves merely because the page scro
 | Moment | Animation |
 |---|---|
 | Choose a flavour | Icing pipes on dab by dab, and the tint cross-fades |
-| Choose a size or shape | The cake springs to its new size or outline |
+| Choose a slice | A slice comes out of the cake |
+| Write a message | The cake tips forward to show it |
 | Price changes | The figure counts to the new price |
-| Add to cart | The cake flies to the cart, and the count bounces |
 | Move between screens | The cake carries over from one screen to the next |
-| Order progresses | The timeline fills to the next step |
 
 Under `prefers-reduced-motion` all of it is instant.
 
 ## Photography
 
-Once real photos exist, shoot cakes from directly above on a plain ground, so photos and the drawn
-cake line up. Use them in the catalogue and gallery. The customizer keeps the drawn cake.
+Design photos are uploaded in the admin and replace the 3D cake once chosen. Square photos, shot from
+directly above on a plain ground, look best.
 
 ## Rules
 

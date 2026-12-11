@@ -1,5 +1,5 @@
 import pytest
-from django.conf import settings
+from django.conf import settings as django_settings
 from django.core.cache import cache
 from django.utils import translation
 from django_otp import DEVICE_ID_SESSION_KEY
@@ -7,10 +7,11 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 
 @pytest.fixture(autouse=True)
-def _reset_global_state():
+def _reset_global_state(settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path / "media"
     # Requests leave their language active on the thread.
     cache.clear()
-    translation.activate(settings.LANGUAGE_CODE)
+    translation.activate(django_settings.LANGUAGE_CODE)
 
 
 @pytest.fixture

@@ -26,6 +26,9 @@ For founder approval. Permissions are attached to these roles as each module is 
 | Reports | full | scoped | view | view | view | — | scoped | view (campaigns) | — |
 | Capacity override | full | scoped | — | — | — | — | — | — | — |
 
+A **vendor** role sees only the orders sent to its own outlet, and may confirm or cancel them. It has no
+other access.
+
 Rules the system enforces:
 
 - **Refunds:** customer service and managers request. Only finance or a super admin approves.

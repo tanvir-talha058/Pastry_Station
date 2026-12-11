@@ -1,0 +1,3 @@
+{% if design_name %}<span class="block">{{ design_name }}</span>{% endif %}
+{% for option in options %}<span class="block">{{ option.name }}: {{ option.value }}</span>{% endfor %}
+{% if message %}<span class="block">“{{ message }}”</span>{% endif %}

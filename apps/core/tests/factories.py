@@ -10,6 +10,7 @@ class CityFactory(DjangoModelFactory):
     class Meta:
         model = City
 
+    division = "dhaka"
     name = factory.Sequence(lambda n: f"City {n}")
     slug = factory.Sequence(lambda n: f"city-{n}")
 

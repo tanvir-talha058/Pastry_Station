@@ -1,31 +1,34 @@
 from decimal import Decimal
 
 from django.db import transaction
+from django.utils.text import slugify
 
 from apps.accounts.roles import ensure_role_groups
 
+from .geography import DISTRICTS
 from .models import City, Hub, PickupPoint, SiteSetting, Zone
 
 # Placeholder until the founder sets real fees; edited in the admin.
 PLACEHOLDER_FEE = Decimal("100.00")
 
+# Each zone: English name, Bangla name, latitude, longitude (roughly the middle of the area).
 CITIES = [
     {
         "slug": "dhaka",
         "en": "Dhaka",
         "bn": "ঢাকা",
         "zones": [
-            ("Gulshan", "গুলশান"),
-            ("Dhanmondi", "ধানমন্ডি"),
-            ("Mirpur", "মিরপুর"),
-            ("Uttara", "উত্তরা"),
+            ("Gulshan", "গুলশান", "23.7925", "90.4078"),
+            ("Dhanmondi", "ধানমন্ডি", "23.7461", "90.3742"),
+            ("Mirpur", "মিরপুর", "23.8223", "90.3654"),
+            ("Uttara", "উত্তরা", "23.8759", "90.3795"),
         ],
     },
     {
         "slug": "tangail",
         "en": "Tangail",
         "bn": "টাঙ্গাইল",
-        "zones": [("Tangail Sadar", "টাঙ্গাইল সদর")],
+        "zones": [("Tangail Sadar", "টাঙ্গাইল সদর", "24.2513", "89.9167")],
     },
 ]
 
@@ -51,18 +54,38 @@ def seed_reference_data() -> dict[str, int]:
         created[model.__name__] += is_new
         return row
 
+    served = {data["slug"] for data in CITIES}
+    for division, districts in DISTRICTS.items():
+        for en, bn in districts:
+            slug = slugify(en)
+            ensure(
+                City,
+                {
+                    "division": division,
+                    "name_en": en,
+                    "name_bn": bn,
+                    "is_active": slug in served,
+                },
+                slug=slug,
+            )
+
     for data in CITIES:
         en, bn = data["en"], data["bn"]
-        city = ensure(City, {"name_en": en, "name_bn": bn}, slug=data["slug"])
+        city = City.objects.get(slug=data["slug"])
         hub = ensure(
             Hub,
             {"city": city, "name_en": f"{en} Hub", "name_bn": f"{bn} হাব"},
             slug=f"{data['slug']}-hub",
         )
-        for zone_en, zone_bn in data["zones"]:
+        for zone_en, zone_bn, latitude, longitude in data["zones"]:
             ensure(
                 Zone,
-                {"hub": hub, "name_bn": zone_bn, "delivery_fee": PLACEHOLDER_FEE},
+                {
+                    "name_bn": zone_bn,
+                    "delivery_fee": PLACEHOLDER_FEE,
+                    "latitude": Decimal(latitude),
+                    "longitude": Decimal(longitude),
+                },
                 city=city,
                 name_en=zone_en,
             )

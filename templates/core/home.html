@@ -1,37 +1,90 @@
-{% extends "base.html" %}{% load i18n static %}
+{% extends "base.html" %}{% load i18n l10n customise %}
+{% block look %}{{ products.0.look }}{% endblock %}
 {% block content %}
-<section id="stage" class="bg-water transition-colors duration-500">
-  <div class="mx-auto grid max-w-6xl items-center gap-8 px-5 py-8 md:min-h-[38rem] md:grid-cols-[5fr_6fr]">
-    <div id="cake" class="mx-auto w-full max-w-90 md:order-last md:max-w-150"></div>
-    <div>
-      <h1 class="max-w-[14ch] text-4xl leading-[1.08] font-bold text-balance text-pandan md:text-5xl">{% translate "Coconut cakes, baked to order" %}</h1>
-      <p class="mt-5 max-w-[42ch] text-lg">{% translate "Choose a flavour, a weight and a message. Collect it or have it delivered." %}</p>
-      {# These become catalogue products in S1. #}
-      <form id="flavours" class="mt-6">
-        <fieldset>
-          <legend class="mb-2 font-semibold">{% translate "Flavour" %}</legend>
-          <div class="flex flex-wrap gap-2">
-            {% translate "Premium Coconut" as coconut %}{% translate "Creamy" as creamy %}{% translate "Pandan" as pandan %}{% translate "Chocolate" as chocolate %}{% translate "Vanilla" as vanilla %}
-            {% include "partials/_choice.html" with name="flavour" value="coconut" label=coconut checked=True %}
-            {% include "partials/_choice.html" with name="flavour" value="creamy" label=creamy %}
-            {% include "partials/_choice.html" with name="flavour" value="pandan" label=pandan %}
-            {% include "partials/_choice.html" with name="flavour" value="chocolate" label=chocolate %}
-            {% include "partials/_choice.html" with name="flavour" value="vanilla" label=vanilla %}
-          </div>
-        </fieldset>
-      </form>
-      {% if cities %}
-      <h2 class="mt-7 text-lg font-semibold text-pandan">{% translate "Where we deliver" %}</h2>
-      <ul class="mt-1 flex flex-wrap gap-x-6 text-lg">
-        {% for city in cities %}<li>{{ city.name }}</li>{% endfor %}
-      </ul>
-      {% endif %}
-      <p class="mt-7 font-semibold text-icing-dark">{% translate "Online ordering is not open yet." %}</p>
+<section class="hero flood">
+  <p id="flavour-name" class="hero-name" aria-hidden="true">{{ products.0.name }}</p>
+  <div class="hero-cake">
+    <div id="cake" class="cake-stage vt-cake">{% if products %}<img src="{% cake_picture products.0.look %}" alt="">{% endif %}</div>
+    <div class="cake-tools">
+      <p class="turn-hint">{% translate "Drag to turn" %}</p>
+      <label class="relative cursor-pointer">
+        <input type="checkbox" id="cut" autocomplete="off" class="peer sr-only">
+        {% translate "Cut a slice" as cut %}{% include "partials/_pill.html" with label=cut %}
+      </label>
     </div>
   </div>
+  <div class="hero-copy">
+    <h1 class="max-w-[13ch] text-4xl leading-[1.05] font-bold text-balance md:text-5xl">{% translate "Coconut cakes, baked to order" %}</h1>
+    <p class="mt-3 max-w-[34ch] text-lg">{% translate "Anyone can order, no account needed. Collect it or have it delivered." %}</p>
+  </div>
+  {% if products %}
+  <form id="flavours" class="hero-form">
+    <fieldset class="min-w-0">
+      <legend class="sr-only">{% translate "Flavour" %}</legend>
+      <div class="hero-flavours">
+        {% for product in products %}
+        <label class="relative cursor-pointer">
+          <input type="radio" name="flavour" value="{{ product.look }}" data-url="{{ product.get_absolute_url }}" data-name="{{ product.name }}" data-price="{{ product.sizes.0.price|floatformat:'-2g' }}" class="peer sr-only"{% if forloop.first %} checked{% endif %}>
+          {% include "partials/_pill.html" with label=product.name %}
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 md:justify-end">
+      <span id="hero-price" class="font-display text-3xl font-bold">৳{{ products.0.sizes.0.price|floatformat:"-2g" }}</span>
+      <a id="order-this" href="{{ products.0.get_absolute_url }}" class="button">{% translate "Order this cake" %}</a>
+    </div>
+  </form>
+  {% endif %}
 </section>
-{% endblock %}
-{% block extra_js %}
-<script src="{% static 'js/cake.js' %}"></script>
-<script src="{% static 'js/home.js' %}"></script>
+
+<section class="mx-auto max-w-7xl px-5 pt-16 md:px-8" aria-labelledby="cakes">
+  <h2 id="cakes" class="scroll-mt-6 text-4xl font-bold text-pandan md:text-5xl">{% translate "Our cakes" %}</h2>
+  <ul class="cards mt-7">
+    {% for product in products %}
+    <li>
+      <a href="{{ product.get_absolute_url }}" class="card">
+        <span class="card-photo flood" data-look="{{ product.look }}">
+          <img src="{% cake_picture product.look %}" alt="" width="520" height="520" loading="lazy">
+          <img src="{% cake_picture product.look True %}" alt="" width="520" height="520" loading="lazy" class="card-cut">
+        </span>
+        <span class="card-name">{{ product.name }}</span>
+        {% with size=product.sizes.0 %}<span class="card-line"><span>{{ size.name }}</span><span class="card-price">৳{{ size.price|floatformat:"-2g" }}</span></span>{% endwith %}
+      </a>
+    </li>
+    {% empty %}<li>{% translate "No cakes are on sale right now. Please come back soon." %}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if designs %}
+<section class="mx-auto max-w-7xl px-5 pt-16 md:px-8" aria-labelledby="designs">
+  <h2 id="designs" class="text-4xl font-bold text-pandan md:text-5xl">{% translate "Pick a design" %}</h2>
+  <p class="mt-2 max-w-[52ch] text-lg">{% translate "Choose one from the library, then make it yours." %}</p>
+  <ul class="cards cards-shelf mt-7">
+    {% for design in designs %}
+    <li>
+      <a href="{{ design.cakes.0.get_absolute_url }}?design={{ design.pk|unlocalize }}" class="card">
+        <span class="card-photo"><img src="{{ design.image.url }}" alt="" width="900" height="900" loading="lazy"></span>
+        <span class="card-name">{{ design.name }}</span>
+        <span class="card-line"><span>{{ design.get_occasion_display }}</span><span class="card-price">{% if design.price %}+৳{{ design.price|floatformat:"-2g" }}{% else %}{% translate "Free" %}{% endif %}</span></span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  <a href="{% url 'designs' %}" class="button mt-8">{% translate "See all designs" %}</a>
+</section>
+{% endif %}
+
+<section class="mx-auto max-w-7xl px-5 py-16 md:px-8" aria-labelledby="how">
+  <h2 id="how" class="text-4xl font-bold text-pandan md:text-5xl">{% translate "How to order" %}</h2>
+  <ol class="steps mt-7">
+    <li>{% translate "Choose a cake and its size." %}</li>
+    <li>{% translate "Pick a design and write your message." %}</li>
+    <li>{% translate "Tell us where and when. The nearest vendor bakes it." %}</li>
+  </ol>
+  {% if cities %}
+  <p class="mt-10 text-lg"><strong class="font-semibold">{% translate "Where we deliver" %}:</strong> {% for city in cities %}{{ city.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+</section>
 {% endblock %}

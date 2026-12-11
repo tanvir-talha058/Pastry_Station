@@ -1,0 +1,1 @@
+{% with a=start|time:"g:i A" b=end|time:"g:i A" %}{% include "partials/_pill.html" with label=a|add:" – "|add:b %}{% endwith %}

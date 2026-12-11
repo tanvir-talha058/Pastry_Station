@@ -65,7 +65,9 @@ class StaffScope(models.Model):
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="scope")
     cities = models.ManyToManyField("core.City", blank=True, related_name="+")
-    hubs = models.ManyToManyField("core.Hub", blank=True, related_name="+")
+    hubs = models.ManyToManyField(
+        "core.Hub", blank=True, related_name="+", verbose_name=_("vendors")
+    )
     all_locations = models.BooleanField(_("all locations"), default=False)
 
     def __str__(self):

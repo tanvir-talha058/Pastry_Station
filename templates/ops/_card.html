@@ -1,0 +1,9 @@
+{% load i18n customise %}<article class="ticket{% if order.is_late %} is-late{% endif %}" id="t-{{ order.pk|stringformat:'d' }}" data-move="{% url 'ops:move' order.pk %}" data-number="{{ order.number }}" data-to="{% for m in order.moves %}{{ m.status }} {% endfor %}"{% if order.moves %} draggable="true"{% endif %}>
+  <button type="button" class="ticket-open" hx-get="{% url 'ops:order' order.pk %}" hx-target="#drawer">
+    <span class="flex justify-between gap-2"><b>{{ order.number }}</b>{% if order.is_late %}<span class="late"><span aria-hidden="true">!</span> {% translate "Late" %}</span>{% endif %}</span>
+    <span class="block">{{ order.date|date:"j M" }}, {{ order.start|time:"g:i A" }}</span>
+    {% for item in order.items.all %}<span class="ticket-cake"><span class="flood" data-look="{{ item.look }}"><img src="{% if item.design_image %}{{ item.design_image.url }}{% else %}{% cake_picture item.look item.is_slice %}{% endif %}" alt="" draggable="false"></span><span class="min-w-0"><b>{{ item.quantity }} × {{ item.name }}</b>{% if item.design_name %}<span class="block">{{ item.design_name }}</span>{% endif %}{% if item.message %}<span class="block">“{{ item.message }}”</span>{% endif %}</span></span>{% endfor %}
+    {% if customers %}<span class="mt-2 block">{{ order.name }}<br>{% if order.is_pickup %}{% translate "Collects" %}: {% endif %}{{ order.place }}</span>{% endif %}
+  </button>
+  {% with m=order.next_move %}{% if m %}<button type="button" class="ticket-go" data-status="{{ m.status }}"{% if m.status == "completed" %} data-final{% endif %}>{{ m.label }}</button>{% endif %}{% endwith %}
+</article>

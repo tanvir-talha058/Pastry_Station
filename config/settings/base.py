@@ -29,6 +29,10 @@ INSTALLED_APPS = [
     "django_tailwind_cli",
     "apps.core",
     "apps.accounts",
+    "apps.catalogue",
+    "apps.scheduling",
+    "apps.orders",
+    "apps.ops",
 ]
 
 MIDDLEWARE = [
@@ -60,6 +64,7 @@ TEMPLATES = [
                 "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.orders.basket.basket",
             ],
         },
     },
@@ -91,6 +96,7 @@ LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "Asia/Dhaka"
 USE_I18N = True
 USE_TZ = True
+FORMAT_MODULE_PATH = ["config.formats"]
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"

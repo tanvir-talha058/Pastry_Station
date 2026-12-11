@@ -20,8 +20,9 @@ def row_counts():
 
 def test_seed_creates_both_cities_with_hubs():
     created = seed_reference_data()
-    assert created == {"City": 2, "Hub": 2, "Zone": 5, "PickupPoint": 2, "SiteSetting": 8}
-    assert set(City.objects.values_list("slug", flat=True)) == {"dhaka", "tangail"}
+    assert created == {"City": 64, "Hub": 2, "Zone": 5, "PickupPoint": 2, "SiteSetting": 8}
+    active = City.objects.filter(is_active=True)
+    assert set(active.values_list("slug", flat=True)) == {"dhaka", "tangail"}
     assert Hub.objects.get(slug="tangail-hub").city.slug == "tangail"
     assert PickupPoint.objects.get(city__slug="dhaka").name == "Dhaka Outlet"
     assert get_setting("slot_hold_minutes") == 15
@@ -64,7 +65,9 @@ def test_seed_does_not_overwrite_admin_edits():
 def test_new_city_is_pure_configuration():
     """U16: a new city needs rows, not code."""
     seed_reference_data()
-    city = City.objects.create(name="Chattogram", name_bn="চট্টগ্রাম", slug="chattogram")
+    city = City.objects.get(slug="chattogram")
+    city.is_active = True
+    city.save()
     hub = Hub.objects.create(city=city, name="Chattogram Hub", slug="chattogram-hub")
     zone = Zone.objects.create(city=city, hub=hub, name="Agrabad", delivery_fee=Decimal("80"))
     PickupPoint.objects.create(city=city, hub=hub, name="Chattogram Outlet")
