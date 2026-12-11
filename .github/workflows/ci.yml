@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgres://pastry:pastry@localhost:5432/pastry
+      REDIS_URL: redis://localhost:6379/0
+      SECRET_KEY: ci
+      DJANGO_SETTINGS_MODULE: config.settings.test
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: pastry
+          POSTGRES_USER: pastry
+          POSTGRES_PASSWORD: pastry
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pastry" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run python manage.py makemigrations --check --dry-run
+      - run: uv run pytest -q
