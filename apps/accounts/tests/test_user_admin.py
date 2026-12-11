@@ -18,3 +18,9 @@ def test_admin_can_add_user(admin_client):
     )
     assert r.status_code == 302, r.context["adminform"].errors
     assert User.objects.get(name="Staff").phone == "+8801812345678"
+
+
+def test_admin_change_page_renders_with_scope(admin_client, admin_user):
+    r = admin_client.get(reverse("admin:accounts_user_change", args=[admin_user.pk]))
+    assert r.status_code == 200
+    assert b"scope-0-all_locations" in r.content

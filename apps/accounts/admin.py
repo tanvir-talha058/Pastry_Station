@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.forms import AdminUserCreationForm, UserChangeForm
 
-from .models import User
+from .models import StaffScope, User
 
 
 class UserAddForm(AdminUserCreationForm):
@@ -17,12 +17,18 @@ class UserEditForm(UserChangeForm):
         fields = "__all__"
 
 
+class StaffScopeInline(admin.StackedInline):
+    model = StaffScope
+    filter_horizontal = ("cities", "hubs")
+
+
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     form = UserEditForm
     add_form = UserAddForm
     list_display = ("phone", "name", "is_staff", "is_active")
     list_filter = ("is_staff", "is_active", "groups")
+    inlines = [StaffScopeInline]
     search_fields = ("phone", "name")
     ordering = ("-date_joined",)
     readonly_fields = ("last_login", "date_joined")
@@ -44,3 +50,7 @@ class UserAdmin(BaseUserAdmin):
             },
         ),
     )
+
+    def get_inlines(self, request, obj):
+        # The scope is edited once the user exists.
+        return self.inlines if obj else []

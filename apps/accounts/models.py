@@ -58,3 +58,15 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def get_short_name(self):
         return self.name or self.phone
+
+
+class StaffScope(models.Model):
+    """The cities and hubs a staff user may see. No scope means no locations."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="scope")
+    cities = models.ManyToManyField("core.City", blank=True, related_name="+")
+    hubs = models.ManyToManyField("core.Hub", blank=True, related_name="+")
+    all_locations = models.BooleanField(_("all locations"), default=False)
+
+    def __str__(self):
+        return f"Scope of {self.user}"
