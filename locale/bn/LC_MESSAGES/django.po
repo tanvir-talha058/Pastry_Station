@@ -1,0 +1,37 @@
+msgid ""
+msgstr ""
+"Language: bn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Pastry Station"
+msgstr "পেস্ট্রি স্টেশন"
+
+msgid "Skip to content"
+msgstr "মূল অংশে যান"
+
+msgid "Language"
+msgstr "ভাষা"
+
+msgid "Pastry Station is a Coconut Station business."
+msgstr "পেস্ট্রি স্টেশন, কোকোনাট স্টেশনের একটি প্রতিষ্ঠান।"
+
+msgid "Coconut cakes, baked to order"
+msgstr "অর্ডার পেলে তবেই বানাই নারকেলের কেক"
+
+msgid "Choose a flavour, a weight and a message. Collect it or have it delivered."
+msgstr "ফ্লেভার, ওজন আর কেকের লেখা বেছে নিন। নিজে এসে নিন, অথবা ডেলিভারি নিন।"
+
+msgid "Where we deliver"
+msgstr "যেসব শহরে ডেলিভারি দিই"
+
+msgid "Online ordering is not open yet."
+msgstr "অনলাইন অর্ডার এখনো চালু হয়নি।"
+
+msgid "Enter a valid Bangladeshi mobile number."
+msgstr "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"
+
+msgid "The hub must be in the same city."
+msgstr "হাবটি একই শহরের হতে হবে।"

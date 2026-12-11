@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<section class="relative overflow-hidden bg-water">
+  <div class="mx-auto grid max-w-6xl items-center gap-4 px-5 pt-12 md:min-h-[34rem] md:grid-cols-2 md:py-16">
+    <div>
+      <h1 class="max-w-[14ch] text-5xl leading-[1.05] font-bold text-balance text-pandan md:text-7xl">{% translate "Coconut cakes, baked to order" %}</h1>
+      <p class="mt-5 max-w-[42ch] text-lg">{% translate "Choose a flavour, a weight and a message. Collect it or have it delivered." %}</p>
+      {% if cities %}
+      <h2 class="mt-8 text-lg font-semibold">{% translate "Where we deliver" %}</h2>
+      <ul class="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-lg">
+        {% for city in cities %}<li>{{ city.name }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      <p class="mt-8 font-semibold text-icing-dark">{% translate "Online ordering is not open yet." %}</p>
+    </div>
+    {# A coconut cake from above, one slice pulled out: cakes are sold whole or by the slice. #}
+    <svg viewBox="-110 -110 240 220" class="mx-auto -mb-16 w-full max-w-md md:mb-0 md:max-w-none md:scale-115" aria-hidden="true">
+      <g id="cake">
+        <path d="M0 0 L100 0 A100 100 0 1 1 50 -86.6 Z" fill="var(--color-pandan)"/>
+        <path d="M0 0 L92 0 A92 92 0 1 1 46 -79.7 Z" fill="var(--color-coconut)"/>
+        <circle r="70" fill="none" stroke="var(--color-water)" stroke-width="10" stroke-dasharray="3 9" pathLength="300"/>
+        <path d="M0 0 L100 0 L50 -86.6 Z" fill="var(--color-water)"/>
+        <path d="M40 -69.3 L50 -86.6 A100 100 0 0 1 100 0 L80 0 Z" fill="var(--color-water)"/>
+      </g>
+      <g transform="translate(21 -12)">
+        <path d="M0 0 L100 0 A100 100 0 0 0 50 -86.6 Z" fill="var(--color-pandan)"/>
+        <path d="M0 0 L92 0 A92 92 0 0 0 46 -79.7 Z" fill="var(--color-coconut)"/>
+        <circle cx="62" cy="-36" r="9" fill="var(--color-icing)"/>
+      </g>
+    </svg>
+  </div>
+</section>
+{% endblock %}

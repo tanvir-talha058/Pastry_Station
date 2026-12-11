@@ -1,0 +1,22 @@
+@import "tailwindcss" source("../../templates");
+@source "../../apps";
+
+@theme {
+  --color-coconut: #fbfdfa;
+  --color-water: #dff1dc;
+  --color-pandan: #0e4b34;
+  --color-husk: #3b2418;
+  --color-icing: #c4185a;
+  --color-icing-dark: #9c0f45;
+  --font-display: "Baloo Da 2", "Noto Sans Bengali", sans-serif;
+  --font-body: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+}
+
+@layer base {
+  html { font-family: var(--font-body); color: var(--color-husk); background: var(--color-coconut); }
+  h1, h2, h3 { font-family: var(--font-display); }
+  /* Bangla stacks vowel signs above and below the line and needs more room. */
+  :lang(bn) { line-height: 1.75; }
+  :lang(bn) h1, :lang(bn) h2 { line-height: 1.35; }
+  :focus-visible { outline: 3px solid var(--color-icing); outline-offset: 3px; }
+}

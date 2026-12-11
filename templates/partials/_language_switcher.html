@@ -1,0 +1,10 @@
+{% load i18n %}{% get_available_languages as languages %}
+<form action="{% url 'set_language' %}" method="post" class="flex" aria-label="{% translate 'Language' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% for code, name in languages %}
+  {% if code != LANGUAGE_CODE %}
+  <button name="language" value="{{ code }}" lang="{{ code }}" class="min-h-11 cursor-pointer px-3 font-semibold text-pandan underline underline-offset-4">{{ name }}</button>
+  {% endif %}
+  {% endfor %}
+</form>

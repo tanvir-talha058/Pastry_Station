@@ -1,0 +1,27 @@
+{% load static i18n tailwind_cli %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% translate "Pastry Station" %}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700&family=Hind+Siliguri:wght@400;500;600&display=swap">
+  {% tailwind_css %}
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="flex min-h-dvh flex-col" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-coconut focus:p-3">{% translate "Skip to content" %}</a>
+  <header class="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4">
+    <a href="{% url 'home' %}" class="font-display text-2xl font-bold text-pandan">{% translate "Pastry Station" %}</a>
+    {% include "partials/_language_switcher.html" %}
+  </header>
+  <main id="main" class="grow">{% block content %}{% endblock %}</main>
+  <footer class="bg-pandan text-coconut">
+    <p class="mx-auto max-w-6xl px-5 py-6">{% translate "Pastry Station is a Coconut Station business." %}</p>
+  </footer>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
