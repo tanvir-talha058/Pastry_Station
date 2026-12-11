@@ -94,6 +94,25 @@
   if (builder) {
     const cake = liveCake($("cake"), { flavour: builder.dataset.look, drag: true }, () => show());
     const photo = $("photo");
+    const own = $("own-photo");
+    if (own) {
+      const preview = $("own-preview");
+      own.addEventListener("change", () => {
+        const file = own.files[0];
+        const big = file && file.size > 8 * 1024 * 1024;
+        own.setCustomValidity(big ? own.dataset.big : "");
+        if (big) own.reportValidity();
+        URL.revokeObjectURL(preview.src);
+        if (file) preview.src = URL.createObjectURL(file);
+        preview.hidden = $("own-clear").hidden = !file;
+        show();
+      });
+      $("own-clear").addEventListener("click", () => {
+        own.value = "";
+        own.dispatchEvent(new Event("change"));
+        own.focus();
+      });
+    }
     let shown = null;
     let frame;
     const count = (to) => {
@@ -119,9 +138,15 @@
     const show = () => {
       const size = builder.querySelector("[name=variant]:checked");
       const slice = Boolean(size.dataset.slice);
+      // Designs too big for this size cannot be picked.
+      for (const input of builder.querySelectorAll("[name=design][data-min]")) {
+        input.disabled = !slice && Number(input.dataset.min) > Number(size.dataset.pounds);
+        if (input.disabled && input.checked) builder.querySelector("[name=design][value='']").checked = true;
+      }
       const picked = builder.querySelector("[name=design]:checked");
       const design = !slice && picked && picked.value ? picked : null;
       $("message-field").hidden = slice;
+      if ($("photo-field")) $("photo-field").hidden = slice;
       if ($("designs")) $("designs").hidden = slice;
       for (const set of builder.querySelectorAll("[data-options]")) {
         const on = Boolean(design) && set.dataset.options === design.value;
@@ -147,7 +172,8 @@
       const colour = swatch ? swatch.dataset.colour : design ? design.dataset.colour : "";
       cake.set({ slice, message: slice ? "" : $("message").value, decoration: worn, colour });
       const each = Number(size.dataset.price) + (design ? Number(design.dataset.price) : 0) + extras();
-      count(each * Math.max(1, Number($("quantity").value) || 1));
+      const photoExtra = !slice && own && own.files.length ? Number(own.dataset.price) : 0;
+      count((each + photoExtra) * Math.max(1, Number($("quantity").value) || 1));
     };
     // What was tried out in the design gallery carries over.
     try {

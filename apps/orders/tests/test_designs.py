@@ -9,9 +9,9 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from PIL import Image
 
-from apps.catalogue.admin import MAX_BYTES
 from apps.catalogue.models import Choice, Customisation, Design, Product, Variant
 from apps.catalogue.seed import seed_designs
+from apps.core.photos import MAX_BYTES
 from apps.orders.basket import Basket
 from apps.orders.models import Order
 
@@ -218,6 +218,7 @@ def upload(client, image, **change):
         "price": "250",
         "position": "0",
         "occasion": "birthday",
+        "extra_hours": 0,
         "is_active": "on",
         "image": image,
     }
@@ -237,6 +238,7 @@ def test_admin_uploads_a_design_and_it_is_shrunk(admin_client):
         "price": "260",
         "position": "0",
         "occasion": "birthday",
+        "extra_hours": 0,
         "is_active": "on",
     }
     assert admin_client.post(edit, data).status_code == 302

@@ -17,6 +17,7 @@
 </fieldset>
 <dl class="mt-6 grid grid-cols-2 gap-y-1 text-lg [&>dd]:text-right">
   <dt>{% translate "Cakes" %}</dt><dd>৳{{ quote.subtotal|floatformat:"-2g" }}</dd>
+  {% if quote.discount %}<dt>{% translate "Discount" %}</dt><dd>−৳{{ quote.discount|floatformat:"-2g" }}</dd>{% endif %}
   <dt>{% translate "Delivery" %}</dt><dd>{% if quote.delivery_fee %}৳{{ quote.delivery_fee|floatformat:"-2g" }}{% else %}{% translate "Free" %}{% endif %}</dd>
   <dt class="font-display text-2xl font-bold text-pandan">{% translate "Total" %}</dt><dd class="font-display text-2xl font-bold text-pandan">৳{{ quote.total|floatformat:"-2g" }}</dd>
 </dl>

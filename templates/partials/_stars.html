@@ -1,0 +1,1 @@
+{% load i18n %}<span class="stars" role="img" aria-label="{% blocktranslate with n=rating %}{{ n }} out of 5{% endblocktranslate %}"><span aria-hidden="true">{% for n in "12345" %}{% if n|add:0 <= rating %}★{% else %}☆{% endif %}{% endfor %}</span></span>

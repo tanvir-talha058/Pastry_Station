@@ -11,3 +11,5 @@ staticfiles/
 .django_tailwind_cli/
 static/css/tailwind.css
 celerybeat-schedule*
+deploy/.env
+deploy/backups/

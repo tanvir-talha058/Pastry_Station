@@ -20,7 +20,14 @@ def row_counts():
 
 def test_seed_creates_both_cities_with_hubs():
     created = seed_reference_data()
-    assert created == {"City": 64, "Hub": 2, "Zone": 5, "PickupPoint": 2, "SiteSetting": 8}
+    assert created == {
+        "City": 64,
+        "Hub": 2,
+        "Zone": 5,
+        "PickupPoint": 2,
+        "SiteSetting": 17,
+        "Page": 3,
+    }
     active = City.objects.filter(is_active=True)
     assert set(active.values_list("slug", flat=True)) == {"dhaka", "tangail"}
     assert Hub.objects.get(slug="tangail-hub").city.slug == "tangail"

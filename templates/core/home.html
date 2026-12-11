@@ -45,8 +45,8 @@
     <li>
       <a href="{{ product.get_absolute_url }}" class="card">
         <span class="card-photo flood" data-look="{{ product.look }}">
-          <img src="{% cake_picture product.look %}" alt="" width="520" height="520" loading="lazy">
-          <img src="{% cake_picture product.look True %}" alt="" width="520" height="520" loading="lazy" class="card-cut">
+          {% if product.photo %}<img src="{{ product.photo.url }}" alt="" loading="lazy" class="card-real">{% else %}<img src="{% cake_picture product.look %}" alt="" width="520" height="520" loading="lazy">
+          <img src="{% cake_picture product.look True %}" alt="" width="520" height="520" loading="lazy" class="card-cut">{% endif %}
         </span>
         <span class="card-name">{{ product.name }}</span>
         {% with size=product.sizes.0 %}<span class="card-line"><span>{{ size.name }}</span><span class="card-price">৳{{ size.price|floatformat:"-2g" }}</span></span>{% endwith %}
@@ -83,6 +83,10 @@
     <li>{% translate "Pick a design and write your message." %}</li>
     <li>{% translate "Tell us where and when. The nearest vendor bakes it." %}</li>
   </ol>
+  {% if reviews %}
+  <h2 class="mt-16 text-4xl font-bold text-pandan md:text-5xl">{% translate "What customers say" %}</h2>
+  {% include "partials/_reviews.html" %}
+  {% endif %}
   {% if cities %}
   <p class="mt-10 text-lg"><strong class="font-semibold">{% translate "Where we deliver" %}:</strong> {% for city in cities %}{{ city.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
   {% endif %}

@@ -23,9 +23,32 @@
     <dt>{% translate "When" %}</dt><dd>{{ order.date|date:"j F Y" }}, {{ order.start|time:"g:i A" }} – {{ order.end|time:"g:i A" }}</dd>
   </dl>
   <ul class="mt-6 grid gap-3 border-t border-husk/15 pt-5 text-lg">
-    {% for item in order.items.all %}<li class="flex justify-between gap-5"><span>{{ item.quantity }} × {{ item.name }}{% include "orders/_details.html" with design_name=item.design_name options=item.options message=item.message %}</span><span class="shrink-0">৳{{ item.total|floatformat:"-2g" }}</span></li>{% endfor %}
+    {% for item in order.items.all %}<li class="flex justify-between gap-5"><span>{{ item.quantity }} × {{ item.name }}{% include "orders/_details.html" with design_name=item.design_name options=item.options message=item.message photo_url=item.photo_url %}</span><span class="shrink-0">৳{{ item.total|floatformat:"-2g" }}</span></li>{% endfor %}
+    {% if order.discount %}<li class="flex justify-between"><span>{% translate "Discount" %} ({{ order.coupon_code }})</span><span>−৳{{ order.discount|floatformat:"-2g" }}</span></li>{% endif %}
     {% if not order.is_pickup %}<li class="flex justify-between"><span>{% translate "Delivery" %}</span><span>৳{{ order.delivery_fee|floatformat:"-2g" }}</span></li>{% endif %}
     <li class="mt-2 flex justify-between font-display text-2xl font-bold text-pandan"><span>{% translate "Total" %}</span><span>৳{{ order.total|floatformat:"-2g" }}</span></li>
+    {% if order.paid %}<li class="flex justify-between"><span>{% translate "Paid" %}</span><span>৳{{ order.paid|floatformat:"-2g" }}</span></li>
+    <li class="flex justify-between"><span>{% translate "Left to pay" %}</span><span>৳{{ order.to_pay|floatformat:"-2g" }}</span></li>{% endif %}
   </ul>
+  {% if pays_online and due %}
+  <form method="post" action="{% url 'pay' order.token %}" class="mt-7 rounded-3xl bg-water p-6">
+    {% csrf_token %}
+    <p class="mb-4 text-lg">{% translate "Pay the advance to secure your day. bKash, Nagad, Rocket and cards all work." %}</p>
+    <button class="button w-full">{% blocktranslate with amount=due|floatformat:"-2g" %}Pay ৳{{ amount }} now{% endblocktranslate %}</button>
+  </form>
+  {% endif %}
+  {% if can_review %}
+  <form method="post" action="{% url 'review' order.token %}" class="mt-7 rounded-3xl bg-water p-6">
+    {% csrf_token %}
+    <fieldset><legend class="mb-1 font-display text-2xl font-bold text-pandan">{% translate "How was the cake?" %}</legend>
+      <div class="rate">{% for n in "54321" %}<input type="radio" id="star{{ n }}" name="rating" value="{{ n }}" required><label for="star{{ n }}"><span class="sr-only">{% blocktranslate %}{{ n }} out of 5{% endblocktranslate %}</span><span aria-hidden="true">★</span></label>{% endfor %}</div>
+    </fieldset>
+    <label for="text" class="mt-3 mb-1 block font-semibold">{% translate "Anything to add? (optional)" %}</label>
+    <textarea id="text" name="text" rows="3" maxlength="500"></textarea>
+    <p class="mt-1">{% translate "We may show your review and first name on the website." %}</p>
+    <button class="button mt-4 w-full">{% translate "Send review" %}</button>
+  </form>
+  {% elif review %}<p class="mt-7 text-lg">{% translate "Your review:" %} {% include "partials/_stars.html" with rating=review.rating %}</p>{% endif %}
+  <form method="post" action="{% url 'again' order.token %}" class="mt-7">{% csrf_token %}<button class="ops-chip">{% translate "Order this again" %}</button></form>
 </div>
 {% endblock %}

@@ -1,19 +1,12 @@
-from io import BytesIO
-from pathlib import Path
-
 from django import forms
 from django.contrib import admin
-from django.core.files.base import ContentFile
 from django.db import models
 from django.utils.html import format_html
 from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
-from PIL import Image, ImageOps
+
+from apps.core.photos import shrink
 
 from .models import Choice, Customisation, Design, Product, Variant
-
-MAX_BYTES = 8 * 1024 * 1024
-MAX_PIXELS = 40_000_000
-PHOTO_SIZE = (1200, 1200)
 
 
 class VariantInline(TranslationTabularInline):
@@ -21,8 +14,15 @@ class VariantInline(TranslationTabularInline):
     extra = 0
 
 
+class ProductForm(forms.ModelForm):
+    def clean_photo(self):
+        photo = self.cleaned_data["photo"]
+        return shrink(photo) if photo and "photo" in self.changed_data else photo
+
+
 @admin.register(Product)
 class ProductAdmin(TranslationAdmin):
+    form = ProductForm
     list_display = ("name", "look", "position", "is_active")
     inlines = [VariantInline]
 
@@ -44,21 +44,7 @@ class DesignForm(forms.ModelForm):
         image = self.cleaned_data["image"]
         if "image" not in self.changed_data or not image:
             return image
-        if image.size > MAX_BYTES:
-            raise forms.ValidationError("The photo must be 8 MB or smaller.")
-        try:
-            image.seek(0)
-            with Image.open(image, formats=["JPEG", "PNG", "WEBP"]) as photo:
-                if photo.width * photo.height > MAX_PIXELS:
-                    raise forms.ValidationError("The photo must be 40 megapixels or smaller.")
-                photo = ImageOps.exif_transpose(photo)
-                photo.thumbnail(PHOTO_SIZE)
-                smaller = BytesIO()
-                has_alpha = photo.mode in ("RGBA", "LA", "PA") or "transparency" in photo.info
-                photo.convert("RGBA" if has_alpha else "RGB").save(smaller, "WEBP", quality=82)
-        except (OSError, SyntaxError) as error:
-            raise forms.ValidationError("Use an undamaged JPG, PNG or WebP photo.") from error
-        return ContentFile(smaller.getvalue(), name=Path(image.name).stem + ".webp")
+        return shrink(image)
 
 
 @admin.register(Design)

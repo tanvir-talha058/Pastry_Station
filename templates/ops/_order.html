@@ -10,6 +10,7 @@
     <div class="flood overflow-hidden rounded-2xl" data-look="{{ item.look }}"><img src="{% if item.design_image %}{{ item.design_image.url }}{% else %}{% cake_picture item.look item.is_slice %}{% endif %}" alt="{{ item.design_name }}" class="mx-auto w-full {% if item.design_image %}aspect-square object-cover{% else %}aspect-3/2 object-contain{% endif %}"></div>
     <h3 class="mt-3 text-2xl font-semibold text-pandan">{{ item.quantity }} × {{ item.name }}</h3>
     <p class="text-lg">{% include "orders/_details.html" with design_name=item.design_name options=item.options message=item.message %}</p>
+    {% if item.photo_url %}<a href="{{ item.photo_url }}" target="_blank" rel="noopener" class="mt-3 block"><span class="font-semibold">{% translate "Customer's photo" %}</span><img src="{{ item.photo_url }}" alt="" class="mt-1 max-h-72 rounded-2xl"></a>{% endif %}
   </section>
   {% endfor %}
   {% if customers %}
@@ -19,6 +20,25 @@
     <dt>{% translate "Made by" %}</dt><dd>{{ order.hub.name }}</dd>
     <dt>{% translate "Total" %}</dt><dd>৳{{ order.total|floatformat:"-2g" }}</dd>
   </dl>
+  {% endif %}
+  {% if customers %}
+  <section class="mt-5 border-t border-husk/15 pt-5">
+    <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 [&>dt]:font-semibold">
+      {% if order.discount %}<dt>{% translate "Discount" %}</dt><dd>{{ order.coupon_code }}, −৳{{ order.discount|floatformat:"-2g" }}</dd>{% endif %}
+      <dt>{% translate "Paid" %}</dt><dd>৳{{ order.paid|floatformat:"-2g" }}</dd>
+      <dt>{% translate "Left to pay" %}</dt><dd>৳{{ order.to_pay|floatformat:"-2g" }}</dd>
+    </dl>
+    {% for p in order.payments.all %}{% if p.status == "paid" or p.status == "review" %}<p class="mt-1">{{ p.created_at|date:"j M, g:i A" }}: ৳{{ p.amount|floatformat:"-2g" }}, {{ p.get_method_display }}{% if p.status == "review" %} <span class="late">{{ p.get_status_display }}</span>{% endif %}</p>{% endif %}{% endfor %}
+    {% if can_take_money and order.to_pay %}
+    <details class="mt-2"{% if error %} open{% endif %}><summary class="flex min-h-11 cursor-pointer items-center font-semibold underline">{% translate "Record a payment" %}</summary>
+      <form hx-post="{% url 'ops:payment' order.pk %}" hx-target="#drawer" hx-disabled-elt="find button" class="grid gap-3">
+        <label class="block font-semibold">{% translate "Amount (BDT)" %}<input name="amount" type="number" min="1" step="any" max="{{ order.to_pay|stringformat:'.2f' }}" required class="field mt-1"></label>
+        <label class="block font-semibold">{% translate "How it was paid" %}<select name="method" class="mt-1">{% for m in methods %}<option value="{{ m.value }}">{{ m.label }}</option>{% endfor %}</select></label>
+        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+        <button class="button">{% translate "Save payment" %}</button>
+      </form>
+    </details>{% endif %}
+  </section>
   {% endif %}
   <ol class="my-5 border-t border-husk/15 pt-5">
     {% for h in order.history.all %}<li class="flex justify-between gap-4 py-1"><span>{{ h.get_status_display }}{% if h.actor %}, {{ h.actor.get_short_name }}{% endif %}</span><time>{{ h.created_at|date:"j M, g:i A" }}</time></li>{% endfor %}

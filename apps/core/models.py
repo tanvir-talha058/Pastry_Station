@@ -4,7 +4,10 @@ from django.core.exceptions import ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
+
+from .phone import normalize_bd_phone
 
 
 class TimeStampedModel(models.Model):
@@ -14,6 +17,10 @@ class TimeStampedModel(models.Model):
 
     class Meta:
         abstract = True
+
+
+def validate_phone(value):
+    normalize_bd_phone(value)
 
 
 class City(TimeStampedModel):
@@ -84,6 +91,13 @@ class Hub(Located, TimeStampedModel):
     name = models.CharField(_("name"), max_length=100)
     slug = models.SlugField(unique=True)
     address = models.TextField(_("address"), blank=True)
+    phone = models.CharField(
+        _("mobile number"),
+        max_length=20,
+        blank=True,
+        validators=[validate_phone],
+        help_text="Gets an SMS for every new order.",
+    )
 
     class Meta:
         ordering = ["name"]
@@ -155,9 +169,27 @@ class PickupPoint(HubServedLocation):
     address = models.TextField(_("address"), blank=True)
 
 
+class Page(TimeStampedModel):
+    """A page of text, such as the refund policy."""
+
+    title = models.CharField(_("title"), max_length=100)
+    slug = models.SlugField(unique=True)
+    body = models.TextField(_("text"), help_text="Leave an empty line between paragraphs.")
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "pk"]
+
+    def __str__(self):
+        return self.title
+
+    def get_absolute_url(self):
+        return reverse("page", args=[self.slug])
+
+
 class SiteSetting(TimeStampedModel):
     key = models.SlugField(unique=True)
-    value = models.JSONField()
+    value = models.JSONField(blank=True)
     description = models.TextField(blank=True)
 
     class Meta:

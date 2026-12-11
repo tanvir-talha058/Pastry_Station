@@ -1,3 +1,4 @@
+from django import forms
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
@@ -9,9 +10,19 @@ from django.views.decorators.http import require_POST
 from apps.orders.models import Order
 from apps.orders.selectors import orders_for
 from apps.orders.services import allowed_statuses, change_status
+from apps.payments.models import Payment
+from apps.payments.services import record
 
 from . import selectors
 from .access import can_bake, can_manage, can_see_customers, may_move, staff_only
+
+
+class PaymentForm(forms.Form):
+    amount = forms.DecimalField(min_value=1, max_digits=12, decimal_places=2)
+    method = forms.ChoiceField(
+        choices=[c for c in Payment.Method.choices if c[0] != Payment.Method.ONLINE]
+    )
+
 
 PERIODS = (7, 30, 90)
 
@@ -60,9 +71,30 @@ def _find(request, pk):
 
 @staff_only(can_open)
 def order(request, pk):
+    return _drawer(request, pk)
+
+
+def _drawer(request, pk, error=""):
     found = selectors.dress(_find(request, pk), request.user, timezone.now())
-    context = {"order": found, "customers": can_see_customers(request.user)}
+    context = {
+        "order": found,
+        "customers": can_see_customers(request.user),
+        "can_take_money": can_manage(request.user) and found.status != Order.Status.CANCELLED,
+        "methods": [m for m in Payment.Method if m != Payment.Method.ONLINE],
+        "error": error,
+    }
     return render(request, "ops/_order.html", context)
+
+
+@require_POST
+@staff_only(can_manage)
+def payment(request, pk):
+    found = _find(request, pk)
+    form = PaymentForm(request.POST)
+    if not form.is_valid() or form.cleaned_data["amount"] > found.to_pay:
+        return _drawer(request, pk, _("Enter an amount up to what is left to pay."))
+    record(found, **form.cleaned_data, actor=request.user, request=request)
+    return _drawer(request, pk)
 
 
 @require_POST

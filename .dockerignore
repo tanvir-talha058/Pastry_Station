@@ -1,0 +1,13 @@
+.git
+.venv
+.env
+deploy/.env
+.local
+.superpowers
+media
+staticfiles
+**/__pycache__
+.pytest_cache
+.ruff_cache
+docs
+*.docx

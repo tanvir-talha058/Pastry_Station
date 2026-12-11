@@ -8,6 +8,7 @@ from apps.core.routing import vendor_for
 from apps.scheduling.models import DeliverySlot
 
 from .basket import MAX_QUANTITY
+from .models import Review
 
 
 class AddForm(forms.Form):
@@ -15,6 +16,7 @@ class AddForm(forms.Form):
     quantity = forms.IntegerField(min_value=1, max_value=MAX_QUANTITY)
     message = forms.CharField(max_length=40, required=False)
     design = forms.IntegerField(required=False)
+    photo = forms.FileField(required=False)
 
 
 class QuantityForm(forms.Form):
@@ -120,6 +122,8 @@ class CheckoutForm(PlaceForm):
     note = forms.CharField(
         label=_("Anything we should know? (optional)"), max_length=300, required=False
     )
+    remind = forms.BooleanField(required=False)
+    code = forms.CharField(max_length=10, required=False)
     expected_total = forms.DecimalField(
         error_messages={"required": _("Choose a time."), "invalid": _("Choose a time.")}
     )
@@ -136,3 +140,35 @@ class CheckoutForm(PlaceForm):
         if isinstance(data.get("place"), Zone) and not data.get("address"):
             self.add_error("address", _("Enter the address to deliver to."))
         return data
+
+
+class FindForm(forms.Form):
+    phone = forms.CharField(
+        label=_("Mobile number"),
+        widget=forms.TextInput(
+            {"type": "tel", "autocomplete": "tel", "placeholder": "01712 345678", "class": "field"}
+        ),
+        error_messages={"required": _("Enter your mobile number.")},
+    )
+    number = forms.RegexField(
+        # Any digits, so Bangla ones work too.
+        r"(?i)^\s*(?:PS-?)?\s*(\d{1,9})\s*$",
+        label=_("Order number"),
+        widget=forms.TextInput({"placeholder": "PS-00012", "class": "field"}),
+        error_messages={
+            "required": _("Enter your order number."),
+            "invalid": _("An order number looks like PS-00012."),
+        },
+    )
+
+    def clean_phone(self):
+        return normalize_bd_phone(self.cleaned_data["phone"])
+
+    def clean_number(self):
+        return int("".join(c for c in self.cleaned_data["number"] if c.isdecimal()))
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ["rating", "text"]

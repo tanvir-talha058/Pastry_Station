@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import environ
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -23,6 +24,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "whitenoise.runserver_nostatic",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",
     "django_otp",
     "django_otp.plugins.otp_totp",
     "django_htmx",
@@ -33,6 +35,8 @@ INSTALLED_APPS = [
     "apps.scheduling",
     "apps.orders",
     "apps.ops",
+    "apps.notify",
+    "apps.payments",
 ]
 
 MIDDLEWARE = [
@@ -65,6 +69,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.orders.basket.basket",
+                "apps.core.context.shop",
             ],
         },
     },
@@ -110,4 +115,33 @@ TAILWIND_CLI_DIST_CSS = "css/tailwind.css"
 
 CELERY_BROKER_URL = REDIS_URL
 CELERY_TIMEZONE = TIME_ZONE
+# If the queue is down, find out at once: a customer is waiting.
+CELERY_TASK_PUBLISH_RETRY = False
+CELERY_BROKER_TRANSPORT_OPTIONS = {"socket_connect_timeout": 2, "socket_timeout": 5}
+CELERY_BEAT_SCHEDULE = {
+    "retry-sms": {"task": "apps.notify.tasks.retry_unsent", "schedule": 60},
+    "reminders": {
+        "task": "apps.orders.tasks.send_reminders",
+        "schedule": crontab(hour=10, minute=0),
+    },
+    "sweep-photos": {
+        "task": "apps.orders.tasks.sweep_photos",
+        "schedule": crontab(hour=4, minute=0),
+    },
+}
+
+# Where customers find the shop, for links in text messages.
+SITE_URL = env("SITE_URL", default="http://localhost:8000").rstrip("/")
+SHOP_EMAIL = env("SHOP_EMAIL", default="")
+
+# Text messages: "" (off), "console" or "http". See .env.example.
+SMS_BACKEND = env("SMS_BACKEND", default="")
+SMS_HTTP_URL = env("SMS_HTTP_URL", default="")
+SMS_HTTP_BODY = env("SMS_HTTP_BODY", default="{}")
+SMS_HTTP_SUCCESS = env("SMS_HTTP_SUCCESS", default="")
+
+# Online payment. Off until both are set.
+SSLCOMMERZ_STORE_ID = env("SSLCOMMERZ_STORE_ID", default="")
+SSLCOMMERZ_PASSWORD = env("SSLCOMMERZ_PASSWORD", default="")
+SSLCOMMERZ_SANDBOX = env.bool("SSLCOMMERZ_SANDBOX", default=True)
 OTP_TOTP_ISSUER = "Pastry Station"

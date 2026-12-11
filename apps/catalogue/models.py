@@ -26,6 +26,13 @@ class Product(TimeStampedModel):
     description = models.TextField(_("description"), blank=True)
     look = models.CharField(max_length=20, choices=Look.choices, default=Look.COCONUT)
     position = models.PositiveSmallIntegerField(default=0)
+    photo = models.ImageField(
+        _("photo"),
+        upload_to="cakes/",
+        blank=True,
+        validators=[FileExtensionValidator(["jpg", "jpeg", "png", "webp"])],
+        help_text="A real photo of the cake. Shown in place of the drawing.",
+    )
     lead_time_hours = models.PositiveSmallIntegerField(
         null=True, blank=True, help_text="Leave empty to use the default_lead_time_hours setting."
     )
@@ -47,6 +54,15 @@ class Variant(TimeStampedModel):
         _("price (BDT)"), max_digits=12, decimal_places=2, validators=[MinValueValidator(0)]
     )
     is_slice = models.BooleanField(default=False)
+    pounds = models.DecimalField(
+        _("pounds"),
+        max_digits=4,
+        decimal_places=1,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+        help_text="Such as 2 for a 2 lb cake. Some designs need a cake of a certain size.",
+    )
     position = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
@@ -176,6 +192,17 @@ class Design(TimeStampedModel):
         verbose_name=_("cakes"),
         help_text="The cakes it can go on. Leave empty for every cake.",
     )
+    min_pounds = models.DecimalField(
+        _("smallest cake (pounds)"),
+        max_digits=4,
+        decimal_places=1,
+        null=True,
+        blank=True,
+        help_text="Leave empty if it fits every size.",
+    )
+    extra_hours = models.PositiveSmallIntegerField(
+        _("extra hours to make"), default=0, help_text="Added to the notice the cake needs."
+    )
     customisations = models.ManyToManyField(Customisation, blank=True, related_name="designs")
     position = models.PositiveSmallIntegerField(default=0)
 
@@ -188,3 +215,9 @@ class Design(TimeStampedModel):
     def fits(self, product) -> bool:
         products = self.products.all()
         return not products or product in products
+
+    def fits_size(self, variant) -> bool:
+        """Whether a cake of this size can carry it."""
+        if variant.is_slice:
+            return False
+        return not self.min_pounds or (variant.pounds or 0) >= self.min_pounds

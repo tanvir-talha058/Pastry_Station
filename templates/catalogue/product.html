@@ -2,6 +2,9 @@
 {% block title %}{{ product.name }} | {% translate "Pastry Station" %}{% endblock %}
 {% block description %}{{ product.description|default:product.name }}{% endblock %}
 {% block look %}{{ product.look }}{% endblock %}
+{% block og_title %}{{ product.name }} | {% translate "Pastry Station" %}{% endblock %}
+{% block share %}{% if product.photo %}{{ product.photo.url }}{% else %}{{ share }}{% endif %}{% endblock %}
+{% block extra_head %}<script type="application/ld+json">{{ data|safe }}</script>{% endblock %}
 {% block content %}
 <div class="flood builder">
   <div class="builder-stage vt-cake">
@@ -9,7 +12,7 @@
     <img id="photo" alt="" hidden>
     <div class="cake-tools"><p class="turn-hint">{% translate "Drag to turn" %}</p></div>
   </div>
-  <form id="builder" method="post" action="{% url 'basket' %}" data-look="{{ product.look }}" class="builder-panel">
+  <form id="builder" method="post" enctype="multipart/form-data" action="{% url 'basket' %}" data-look="{{ product.look }}" class="builder-panel">
     {% csrf_token %}
     <h1 class="text-4xl leading-tight font-bold text-pandan md:text-5xl">{{ product.name }}</h1>
     {% if product.description %}<p class="mt-2 max-w-[50ch] text-lg">{{ product.description }}</p>{% endif %}
@@ -18,7 +21,7 @@
       <div class="flex flex-wrap gap-2">
         {% for size in product.sizes %}
         <label class="relative cursor-pointer">
-          <input type="radio" name="variant" value="{{ size.pk|unlocalize }}" data-price="{{ size.price|unlocalize }}" data-slice="{{ size.is_slice|yesno:'1,' }}" class="peer sr-only"{% if forloop.first %} checked{% endif %}>
+          <input type="radio" name="variant" value="{{ size.pk|unlocalize }}" data-price="{{ size.price|unlocalize }}" data-slice="{{ size.is_slice|yesno:'1,' }}" data-pounds="{{ size.pounds|default:0|unlocalize }}" class="peer sr-only"{% if size == chosen_size %} checked{% endif %}>
           {% include "partials/_pill.html" with label=size.name %}
         </label>
         {% endfor %}
@@ -35,10 +38,11 @@
         </label>
         {% for design in designs %}
         <label class="design">
-          <input type="radio" name="design" value="{{ design.pk|unlocalize }}" data-price="{{ design.price|unlocalize }}" data-image="{{ design.image.url }}" data-name="{{ design.name }}" data-decoration="{{ design.decoration }}" data-colour="{{ design.colour }}" class="sr-only"{% if design.pk == chosen_design %} checked{% endif %}>
+          <input type="radio" name="design" value="{{ design.pk|unlocalize }}" data-price="{{ design.price|unlocalize }}" data-min="{{ design.min_pounds|default:0|unlocalize }}" data-image="{{ design.image.url }}" data-name="{{ design.name }}" data-decoration="{{ design.decoration }}" data-colour="{{ design.colour }}" class="sr-only"{% if design.pk == chosen_design %} checked{% endif %}>
           <span class="design-photo"><img src="{{ design.image.url }}" alt="" loading="lazy"></span>
           <span class="design-name">{{ design.name }}</span>
           <span class="block text-sm">{% if design.price %}+৳{{ design.price|floatformat:"-2g" }}{% else %}{% translate "Free" %}{% endif %}</span>
+          {% if design.min_pounds %}<span class="block text-sm">{% blocktranslate with n=design.min_pounds|floatformat %}{{ n }} lb or more{% endblocktranslate %}</span>{% endif %}
         </label>
         {% endfor %}
       </div>
@@ -55,6 +59,17 @@
       <label for="message" class="mb-1 block font-semibold">{% translate "Message on the cake (optional)" %}</label>
       <input id="message" name="message" maxlength="40" autocomplete="off" class="field">
     </div>
+    {% if photo_price != None %}
+    <div id="photo-field" class="mt-6">
+      <label for="own-photo" class="mb-1 block font-semibold">{% translate "Your own photo on the cake (optional)" %}{% if photo_price %} <span class="font-normal">+৳{{ photo_price|floatformat:"-2g" }}</span>{% endif %}</label>
+      <div class="photo-pick">
+        <img id="own-preview" alt="{% translate "Your photo" %}" hidden>
+        <input id="own-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" data-price="{{ photo_price|unlocalize }}" data-big="{% translate "The photo must be 8 MB or smaller." %}" aria-describedby="own-help">
+        <button type="button" id="own-clear" class="min-h-11 cursor-pointer underline" hidden>{% translate "Remove" %}</button>
+      </div>
+      <p id="own-help" class="mt-1">{% translate "JPG, PNG or WebP, up to 8 MB. Only send a photo you may use." %}</p>
+    </div>
+    {% endif %}
     <div class="mt-6">
       <label for="quantity" class="mb-1 block font-semibold">{% translate "Quantity" %}</label>
       {% include "partials/_stepper.html" with id="quantity" value=1 %}
@@ -65,4 +80,11 @@
     </div>
   </form>
 </div>
+{% if reviews or product.photo %}
+<section class="mx-auto max-w-7xl px-5 py-14 md:px-8">
+  {% if product.photo %}<img src="{{ product.photo.url }}" alt="{{ product.name }}" loading="lazy" class="mb-12 max-h-[34rem] w-full rounded-3xl object-cover">{% endif %}
+  {% if reviews %}<h2 class="text-4xl font-bold text-pandan">{% translate "What customers say" %}</h2>
+  {% include "partials/_reviews.html" %}{% endif %}
+</section>
+{% endif %}
 {% endblock %}

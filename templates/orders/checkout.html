@@ -8,7 +8,7 @@
     <ul class="mt-3 grid gap-3">
       {% for line in lines %}
       <li class="flex justify-between gap-4">
-        <span><span class="font-semibold">{{ line.quantity }} × {{ line.variant }}</span>{% include "orders/_details.html" with design_name=line.design.name options=line.options message=line.message %}</span>
+        <span><span class="font-semibold">{{ line.quantity }} × {{ line.variant }}</span>{% include "orders/_details.html" with design_name=line.design.name options=line.options message=line.message photo_url=line.photo_url %}</span>
         <span class="shrink-0">৳{{ line.total|floatformat:"-2g" }}</span>
       </li>
       {% endfor %}
@@ -31,7 +31,17 @@
     </div>
     {% for error in form.slot.errors %}<p class="error mb-5">{{ error }}</p>{% endfor %}
     {% if not form.slot.errors and not form.place.errors and not form.date.errors %}{% for error in form.expected_total.errors %}<p class="error mb-5">{{ error }}</p>{% endfor %}{% endif %}
-    <p class="mb-5">{% translate "Nothing to pay now. We will call you to confirm the order and arrange payment." %}</p>
+    {% if can_remind %}<label class="mb-5 flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" name="remind" class="tick"{% if form.remind.value %} checked{% endif %}> {% translate "Text me a reminder next year" %}</label>{% endif %}
+    {% if form.needs_code %}
+    <div id="code-box" class="mb-5 rounded-2xl bg-water p-5" role="status">
+      <label for="id_code" class="mb-1 block font-semibold">{% translate "Code from the text message" %}</label>
+      <p class="mb-2">{% blocktranslate with phone=form.phone.value %}We sent a 6-digit code to {{ phone }}.{% endblocktranslate %}</p>
+      <input id="id_code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="field" autofocus>
+      {% for error in form.code.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      <button name="resend" value="1" class="mt-1 min-h-11 cursor-pointer underline">{% translate "Send a new code" %}</button>
+    </div>
+    {% endif %}
+    <p class="mb-5">{% if pays_online %}{% translate "Place the order first. On the next page you can pay the advance online." %}{% else %}{% translate "Nothing to pay now. We will call you to confirm the order and arrange payment." %}{% endif %}{% for p in pages %}{% if p.slug == "terms" %} <a href="{{ p.get_absolute_url }}" class="underline" target="_blank">{{ p.title }}</a>{% endif %}{% endfor %}</p>
     <button class="button w-full">{% translate "Place order" %}</button>
   </form>
 </div>

@@ -1,10 +1,13 @@
 from django.db import connection
 from django.db.utils import OperationalError
 from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, render
 from django.views.generic import TemplateView
 
 from apps.catalogue.selectors import designs_on_cakes, products_on_sale
+from apps.orders.selectors import reviews_of
 
+from .models import Page
 from .selectors import active_cities
 
 
@@ -17,8 +20,14 @@ class HomeView(TemplateView):
             cities=active_cities(),
             products=products,
             designs=designs_on_cakes(products)[:10],
+            reviews=reviews_of(),
             **kwargs,
         )
+
+
+def page(request, slug):
+    found = get_object_or_404(Page, slug=slug, is_active=True)
+    return render(request, "core/page.html", {"page": found})
 
 
 def healthz(request):

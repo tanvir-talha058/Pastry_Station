@@ -153,6 +153,22 @@
     .cards-shelf li { scroll-snap-align: start; }
   }
 
+  .card-photo.flood .card-real { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .photo-pick { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+  .photo-pick img { width: 5rem; height: 5rem; object-fit: cover; border-radius: 1rem; }
+  .photo-pick input { flex: 1; min-width: 0; }
+  .photo-pick input::file-selector-button { min-height: 2.75rem; margin-right: 1rem; padding: 0 1.1rem; font-weight: 600; color: var(--color-pandan); background: #fff; border: 1px solid rgb(64 56 47 / .35); border-radius: 999px; cursor: pointer; }
+  .design:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+  .tick { width: 1.4rem !important; min-height: 1.4rem !important; height: 1.4rem; flex: none; accent-color: var(--color-pandan); }
+  .stars { color: var(--color-icing); font-size: 1.25rem; letter-spacing: .08em; }
+  .reviews { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: 2rem 3rem; margin-top: 1.75rem; }
+  /* Highest first, so a star can colour the ones after it. */
+  .rate { display: inline-flex; flex-direction: row-reverse; }
+  .rate input { position: absolute; opacity: 0; }
+  .rate label { min-width: 2.75rem; min-height: 2.75rem; font-size: 2.25rem; line-height: 2.75rem; text-align: center; color: rgb(64 56 47 / .3); cursor: pointer; }
+  .rate input:checked ~ label, .rate label:hover, .rate label:hover ~ label { color: var(--color-icing); }
+  .rate input:focus-visible + label { outline: 3px solid var(--color-pandan); border-radius: .5rem; }
+
   .steps { counter-reset: step; display: grid; gap: 1.5rem 3rem; font-size: 1.25rem; }
   .steps li { counter-increment: step; display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; max-width: 24rem; }
   .steps li::before { content: counter(step); font-family: var(--font-display); font-weight: 800; font-size: 4.5rem; line-height: 1; color: var(--color-icing); }

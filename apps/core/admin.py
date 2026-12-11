@@ -1,7 +1,7 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from modeltranslation.admin import TranslationAdmin
 
-from .models import AuditLog, City, Hub, PickupPoint, SiteSetting, Zone
+from .models import AuditLog, City, Hub, Page, PickupPoint, SiteSetting, Zone
 from .routing import vendor_for
 
 
@@ -14,8 +14,24 @@ class CityAdmin(TranslationAdmin):
 
 @admin.register(Hub)
 class HubAdmin(TranslationAdmin):
-    list_display = ("name", "city", "latitude", "longitude", "is_active")
+    list_display = ("name", "city", "phone", "latitude", "longitude", "is_active")
     list_filter = ("city", "is_active")
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        others = Hub.objects.filter(city=obj.city, is_active=True)
+        if others.count() > 1 and any(not hub.has_coordinates for hub in others):
+            self.message_user(
+                request,
+                f"{obj.city} has more than one vendor. Give each a latitude and longitude, "
+                "or orders cannot go to the nearest one.",
+                messages.WARNING,
+            )
+
+
+@admin.register(Page)
+class PageAdmin(TranslationAdmin):
+    list_display = ("title", "slug", "position", "is_active")
 
 
 @admin.register(Zone)

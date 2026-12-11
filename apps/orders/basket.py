@@ -1,9 +1,11 @@
 import uuid
+from decimal import Decimal
 
 from apps.catalogue.customise import InvalidAnswer, check_answers
 from apps.catalogue.selectors import designs, variants_on_sale
 
-from .services import Line
+from .photos import is_kept, photo_price
+from .services import CouponRefused, Line, check_coupon, find_coupon, subtotal_of
 
 MAX_QUANTITY = 20
 MAX_LINES = 20
@@ -27,20 +29,53 @@ class Basket:
         variants = variants_on_sale().in_bulk([row["variant"] for row in self.rows])
         wanted = {row["design"] for row in self.rows if row.get("design")}
         library = {design.pk: design for design in designs().filter(pk__in=wanted)}
+        extra = photo_price()
         lines = []
         for row in self.rows:
             variant = variants.get(row["variant"])
             design = library.get(row.get("design"))
-            if not variant or (row.get("design") and not (design and design.fits(variant.product))):
+            if not variant:
+                continue
+            if row.get("design") and not (
+                design and design.fits(variant.product) and design.fits_size(variant)
+            ):
+                continue
+            photo = row.get("photo", "")
+            if photo and (extra is None or not is_kept(photo)):
                 continue
             try:
                 options = check_answers(design, row.get("answers", {})) if design else []
             except InvalidAnswer:
                 continue
             lines.append(
-                Line(row["key"], variant, row["quantity"], row["message"], design, options)
+                Line(
+                    row["key"],
+                    variant,
+                    row["quantity"],
+                    row["message"],
+                    design,
+                    options,
+                    row.get("answers", {}),
+                    photo,
+                    extra if photo else Decimal(0),
+                )
             )
         return lines
+
+    def coupon(self, lines):
+        """The discount code in use, if it still works. One that stops working is dropped."""
+        code = self.session.get("coupon")
+        if not code or not lines:
+            return None
+        found = find_coupon(code)
+        try:
+            check_coupon(found, subtotal_of(lines))
+        except CouponRefused:
+            return None
+        return found
+
+    def set_coupon(self, code):
+        self.session["coupon"] = code.strip().upper()[:20]
 
     def prune(self) -> bool:
         """Drop what can no longer be bought. True if anything was dropped."""
@@ -51,18 +86,21 @@ class Basket:
         self._save(kept)
         return True
 
-    def add(self, variant, quantity, message, design=None, answers=None):
+    def add(self, variant, quantity, message, design=None, answers=None, photo=""):
         if variant.is_slice:
-            message, design, answers = "", None, None
+            message, design, answers, photo = "", None, None, ""
         cake = {
             "variant": variant.pk,
             "message": message,
             "design": design.pk if design else None,
             "answers": answers or {},
         }
+        if photo:
+            cake["photo"] = photo
         rows = self.rows
         for row in rows:
-            if all(row.get(name) == value for name, value in cake.items()):
+            same = all(row.get(name) == value for name, value in cake.items())
+            if same and row.get("photo", "") == photo:
                 row["quantity"] = min(row["quantity"] + quantity, MAX_QUANTITY)
                 break
         else:
@@ -86,6 +124,7 @@ class Basket:
     def clear(self):
         self._save([])
         self.session.pop("checkout_key", None)
+        self.session.pop("coupon", None)
 
     def _save(self, rows):
         self.session["basket"] = rows

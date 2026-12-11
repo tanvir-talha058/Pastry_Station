@@ -26,15 +26,22 @@ def designs() -> QuerySet[Design]:
 
 
 def designs_for(product) -> list[Design]:
-    return [design for design in designs() if design.fits(product)]
+    return [
+        design
+        for design in designs()
+        if design.fits(product) and any(design.fits_size(size) for size in product.sizes)
+    ]
 
 
 def designs_on_cakes(products) -> list[Design]:
     """Every design that can be ordered, with the `cakes` it can go on."""
-    whole = [p for p in products if any(not size.is_slice for size in p.sizes)]
     result = []
     for design in designs():
-        design.cakes = [product for product in whole if design.fits(product)]
+        design.cakes = [
+            product
+            for product in products
+            if design.fits(product) and any(design.fits_size(size) for size in product.sizes)
+        ]
         design.colours = [
             option
             for ask in design.asks

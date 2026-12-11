@@ -2,6 +2,10 @@ import json
 
 from django.shortcuts import get_object_or_404, render
 
+from apps.core.seo import product_data, share_picture
+from apps.orders.photos import photo_price
+from apps.orders.selectors import reviews_of
+
 from .models import Design
 from .selectors import designs_for, designs_on_cakes, products_on_sale
 
@@ -12,7 +16,7 @@ def _for_preview(design) -> dict:
     """What the 3D preview needs to know about a design."""
     cakes = []
     for cake in design.cakes:
-        size = next(size for size in cake.sizes if not size.is_slice)
+        size = next(size for size in cake.sizes if design.fits_size(size))
         cakes.append(
             {
                 "name": cake.name,
@@ -62,13 +66,21 @@ def designs(request):
 def product(request, slug):
     cake = get_object_or_404(products_on_sale(), slug=slug)
     chosen = request.GET.get("design", "")
-    has_whole = any(not size.is_slice for size in cake.sizes)
+    available = designs_for(cake)
+    picked = next((d for d in available if str(d.pk) == chosen), None)
+    # Start on a size that the chosen design fits.
+    size = next((s for s in cake.sizes if picked and picked.fits_size(s)), cake.sizes[0])
     return render(
         request,
         "catalogue/product.html",
         {
             "product": cake,
-            "designs": designs_for(cake) if has_whole else [],
-            "chosen_design": int(chosen) if chosen.isdecimal() else None,
+            "designs": available,
+            "chosen_design": picked.pk if picked else None,
+            "chosen_size": size,
+            "data": product_data(request, cake),
+            "share": share_picture(cake.look),
+            "reviews": reviews_of(cake),
+            "photo_price": photo_price(),
         },
     )

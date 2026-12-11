@@ -1,0 +1,15 @@
+{$DOMAIN} {
+	encode gzip
+	request_body {
+		max_size 12MB
+	}
+	header X-Content-Type-Options nosniff
+	handle_path /media/* {
+		root * /srv/media
+		header Cache-Control "public, max-age=604800"
+		file_server
+	}
+	handle {
+		reverse_proxy web:8000
+	}
+}

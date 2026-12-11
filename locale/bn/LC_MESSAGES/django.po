@@ -648,3 +648,239 @@ msgstr "কফি"
 
 msgid "colour"
 msgstr "রং"
+
+msgid "Find your order"
+msgstr "আপনার অর্ডার খুঁজুন"
+
+msgid "Your own photo on the cake (optional)"
+msgstr "কেকের ওপর আপনার নিজের ছবি (ঐচ্ছিক)"
+
+msgid "Your photo"
+msgstr "আপনার ছবি"
+
+msgid "The photo must be 8 MB or smaller."
+msgstr "ছবি ৮ এমবি বা তার চেয়ে ছোট হতে হবে।"
+
+msgid "JPG, PNG or WebP, up to 8 MB. Only send a photo you may use."
+msgstr "JPG, PNG বা WebP, সর্বোচ্চ ৮ এমবি। যে ছবি ব্যবহারের অনুমতি আছে শুধু সেটিই পাঠান।"
+
+msgid "What customers say"
+msgstr "ক্রেতারা যা বলেন"
+
+#, python-format
+msgid "%(n)s lb or more"
+msgstr "%(n)s পাউন্ড বা বেশি"
+
+msgid "Discount"
+msgstr "ছাড়"
+
+msgid "Paid"
+msgstr "পরিশোধ হয়েছে"
+
+msgid "Left to pay"
+msgstr "বাকি আছে"
+
+msgid "Record a payment"
+msgstr "পেমেন্ট লিখুন"
+
+msgid "Amount (BDT)"
+msgstr "পরিমাণ (টাকা)"
+
+msgid "How it was paid"
+msgstr "কীভাবে দেওয়া হয়েছে"
+
+msgid "Save payment"
+msgstr "পেমেন্ট সেভ করুন"
+
+msgid "Remove the code"
+msgstr "কোড সরান"
+
+msgid "Have a discount code?"
+msgstr "ডিসকাউন্ট কোড আছে?"
+
+msgid "Discount code"
+msgstr "ডিসকাউন্ট কোড"
+
+msgid "Use"
+msgstr "ব্যবহার করুন"
+
+msgid "Text me a reminder next year"
+msgstr "আগামী বছর এসএমএসে মনে করিয়ে দিন"
+
+msgid "Code from the text message"
+msgstr "এসএমএসে পাওয়া কোড"
+
+msgid "Send a new code"
+msgstr "নতুন কোড পাঠান"
+
+msgid "Place the order first. On the next page you can pay the advance online."
+msgstr "আগে অর্ডার করুন। পরের পাতায় অনলাইনে অগ্রিম দিতে পারবেন।"
+
+#, python-format
+msgid "We sent a 6-digit code to %(phone)s."
+msgstr "%(phone)s নম্বরে ৬ সংখ্যার কোড পাঠিয়েছি।"
+
+msgid "Use the mobile number you ordered with."
+msgstr "যে মোবাইল নম্বর দিয়ে অর্ডার করেছেন সেটি দিন।"
+
+msgid "Pay the advance to secure your day. bKash, Nagad, Rocket and cards all work."
+msgstr "দিনটি নিশ্চিত করতে অগ্রিম দিন। বিকাশ, নগদ, রকেট ও কার্ড সবই চলবে।"
+
+msgid "How was the cake?"
+msgstr "কেক কেমন লাগল?"
+
+msgid "Anything to add? (optional)"
+msgstr "আর কিছু বলবেন? (ঐচ্ছিক)"
+
+msgid "We may show your review and first name on the website."
+msgstr "আপনার মতামত ও নামের প্রথম অংশ ওয়েবসাইটে দেখানো হতে পারে।"
+
+msgid "Send review"
+msgstr "মতামত পাঠান"
+
+msgid "Your review:"
+msgstr "আপনার মতামত:"
+
+msgid "Order this again"
+msgstr "আবার অর্ডার করুন"
+
+#, python-format
+msgid "Pay ৳%(amount)s now"
+msgstr "এখন ৳%(amount)s দিন"
+
+#, python-format
+msgid "%(n)s out of 5"
+msgstr "৫-এর মধ্যে %(n)s"
+
+msgid "The photo must be 40 megapixels or smaller."
+msgstr "ছবি ৪০ মেগাপিক্সেল বা তার চেয়ে ছোট হতে হবে।"
+
+msgid "Use an undamaged JPG, PNG or WebP photo."
+msgstr "ভালো একটি JPG, PNG বা WebP ছবি দিন।"
+
+#, python-format
+msgid "%(code)s is your Pastry Station code."
+msgstr "%(code)s আপনার পেস্ট্রি স্টেশন কোড।"
+
+msgid "Enter an amount up to what is left to pay."
+msgstr "যত বাকি আছে তার মধ্যে পরিমাণ লিখুন।"
+
+msgid "Order number"
+msgstr "অর্ডার নম্বর"
+
+msgid "Enter your order number."
+msgstr "অর্ডার নম্বর লিখুন।"
+
+msgid "An order number looks like PS-00012."
+msgstr "অর্ডার নম্বর দেখতে PS-00012 এর মতো।"
+
+#, python-format
+msgid "Pastry Station: we have your order %(number)s, total Tk %(total)s. %(link)s"
+msgstr "পেস্ট্রি স্টেশন: আপনার অর্ডার %(number)s পেয়েছি, মোট %(total)s টাকা। %(link)s"
+
+#, python-format
+msgid "Pastry Station: order %(number)s is confirmed for %(when)s. %(link)s"
+msgstr "পেস্ট্রি স্টেশন: অর্ডার %(number)s নিশ্চিত, %(when)s। %(link)s"
+
+#, python-format
+msgid "Pastry Station: your cake is on the way. Order %(number)s. %(link)s"
+msgstr "পেস্ট্রি স্টেশন: আপনার কেক রওনা হয়েছে। অর্ডার %(number)s। %(link)s"
+
+#, python-format
+msgid "Pastry Station: order %(number)s is ready to collect. %(link)s"
+msgstr "পেস্ট্রি স্টেশন: অর্ডার %(number)s নেওয়ার জন্য তৈরি। %(link)s"
+
+#, python-format
+msgid "Pastry Station: thank you! Tell us how the cake was: %(link)s"
+msgstr "পেস্ট্রি স্টেশন: ধন্যবাদ! কেক কেমন লাগল জানান: %(link)s"
+
+#, python-format
+msgid "Pastry Station: order %(number)s is cancelled. %(link)s"
+msgstr "পেস্ট্রি স্টেশন: অর্ডার %(number)s বাতিল হয়েছে। %(link)s"
+
+#, python-format
+msgid "Pastry Station: last year you ordered a cake for %(date)s. Order again: %(link)s"
+msgstr "পেস্ট্রি স্টেশন: গত বছর %(date)s-এর জন্য কেক নিয়েছিলেন। আবার অর্ডার করুন: %(link)s"
+
+msgid "That code does not work. Check the spelling."
+msgstr "কোডটি কাজ করছে না। বানান দেখুন।"
+
+msgid "That code has ended."
+msgstr "কোডটির মেয়াদ শেষ।"
+
+#, python-format
+msgid "That code is for orders of ৳%(amount)s or more."
+msgstr "কোডটি ৳%(amount)s বা বেশি অর্ডারের জন্য।"
+
+msgid "That code has been used up."
+msgstr "কোডটি আর ব্যবহার করা যাবে না।"
+
+msgid "You have used that code already."
+msgstr "আপনি কোডটি আগেই ব্যবহার করেছেন।"
+
+msgid "This order cannot be changed to that status."
+msgstr "অর্ডারটি ওই অবস্থায় নেওয়া যাবে না।"
+
+msgid "Too many photos. Try again in an hour."
+msgstr "অনেক ছবি পাঠানো হয়েছে। এক ঘণ্টা পর চেষ্টা করুন।"
+
+msgid "That design needs a bigger cake. Choose another size."
+msgstr "এই ডিজাইনের জন্য বড় কেক লাগবে। অন্য সাইজ বেছে নিন।"
+
+msgid "Too many tries. Wait a few minutes."
+msgstr "অনেকবার চেষ্টা হয়েছে। কয়েক মিনিট অপেক্ষা করুন।"
+
+msgid "That code is wrong or too old. Try again or get a new one."
+msgstr "কোডটি ভুল বা পুরোনো। আবার চেষ্টা করুন বা নতুন কোড নিন।"
+
+msgid "Too many codes. Wait a few minutes."
+msgstr "অনেক কোড পাঠানো হয়েছে। কয়েক মিনিট অপেক্ষা করুন।"
+
+#, python-format
+msgid "%(reason)s We took it off your order."
+msgstr "%(reason)s অর্ডার থেকে কোডটি সরানো হয়েছে।"
+
+msgid "You have orders waiting for us to confirm. Call us to order more."
+msgstr "আপনার কিছু অর্ডার নিশ্চিত হওয়ার অপেক্ষায় আছে। আরও অর্ডার করতে ফোন করুন।"
+
+msgid "Thank you for your review."
+msgstr "মতামতের জন্য ধন্যবাদ।"
+
+msgid "Choose from 1 to 5 stars."
+msgstr "১ থেকে ৫ তারা বেছে নিন।"
+
+msgid "Some of it is no longer available, so choose that again."
+msgstr "কিছু জিনিস এখন পাওয়া যাচ্ছে না, সেগুলো আবার বেছে নিন।"
+
+msgid "No order has that phone and number. Check both."
+msgstr "এই ফোন ও নম্বরে কোনো অর্ডার নেই। দুটোই দেখে নিন।"
+
+msgid "Online"
+msgstr "অনলাইন"
+
+msgid "bKash"
+msgstr "বিকাশ"
+
+msgid "Nagad"
+msgstr "নগদ"
+
+msgid "Bank"
+msgstr "ব্যাংক"
+
+msgid "Cash"
+msgstr "ক্যাশ"
+
+msgid "Not finished"
+msgstr "শেষ হয়নি"
+
+msgid "Failed"
+msgstr "ব্যর্থ"
+
+msgid "Needs checking"
+msgstr "যাচাই দরকার"
+
+msgid "The payment page did not open. Try again, or call us."
+msgstr "পেমেন্টের পাতা খোলেনি। আবার চেষ্টা করুন বা ফোন করুন।"
+
+msgid "Customer's photo"
+msgstr "ক্রেতার ছবি"

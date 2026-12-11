@@ -41,3 +41,23 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run python manage.py makemigrations --check --dry-run
       - run: uv run pytest -q
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOMAIN: localhost
+      DB_PASSWORD: ci
+    steps:
+      - uses: actions/checkout@v4
+      - run: sed 's/^SECRET_KEY=.*/SECRET_KEY=ci-only-ci-only-ci-only-ci-only-ci-only-ci-only-ci-only/' deploy/.env.example > deploy/.env
+      - run: sed -i 's/^DOMAIN=.*/DOMAIN=localhost/; s/^DB_PASSWORD=.*/DB_PASSWORD=ci/' deploy/.env
+      - run: docker compose -f deploy/compose.yml up -d --build --wait --wait-timeout 180
+      - run: docker compose -f deploy/compose.yml exec -T web python manage.py seed_reference_data
+      - run: docker compose -f deploy/compose.yml exec -T web python manage.py seed_designs
+      - run: curl -fsSk --retry 10 --retry-all-errors https://localhost/designs/ | grep -q 'class="card"'
+      - run: curl -fsSk -o /dev/null "https://localhost$(curl -fsSk https://localhost/designs/ | grep -o '/media/designs/[^"]*' | head -1)"
+      - run: docker compose -f deploy/compose.yml exec -T worker celery -A config inspect ping
+      - run: sleep 5; ls deploy/backups/db-*.dump deploy/backups/media-*.tgz
+      - if: failure()
+        run: docker compose -f deploy/compose.yml logs --tail 80

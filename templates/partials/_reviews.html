@@ -1,0 +1,3 @@
+{% load i18n %}<ul class="reviews">
+  {% for review in reviews %}<li>{% include "partials/_stars.html" with rating=review.rating %}<p class="mt-1 text-lg">{{ review.text }}</p><p class="mt-1 font-semibold">{{ review.name }}</p></li>{% endfor %}
+</ul>

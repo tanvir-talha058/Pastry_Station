@@ -3,7 +3,7 @@ from django.shortcuts import redirect
 from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 
-from .models import Order, OrderItem
+from .models import Coupon, Order, OrderItem, Reminder, Review
 from .selectors import orders_for
 from .services import allowed_statuses, change_status
 
@@ -23,6 +23,7 @@ class ItemInline(ReadOnly, admin.TabularInline):
         "design_photo",
         "design_name",
         "customisations",
+        "sent_photo",
         "message",
         "quantity",
         "unit_price",
@@ -36,6 +37,16 @@ class ItemInline(ReadOnly, admin.TabularInline):
             '<a href="{0}" target="_blank" rel="noopener">'
             '<img src="{0}" alt="Open the photo" style="height:120px;border-radius:8px"></a>',
             item.design_image.url,
+        )
+
+    @admin.display(description="customer's photo", empty_value="None")
+    def sent_photo(self, item):
+        if not item.photo:
+            return None
+        return format_html(
+            '<a href="{0}" target="_blank" rel="noopener">'
+            '<img src="{0}" alt="Open the photo" style="height:120px;border-radius:8px"></a>',
+            item.photo.url,
         )
 
     @admin.display(empty_value="None")
@@ -104,3 +115,31 @@ class OrderAdmin(ReadOnly, admin.ModelAdmin):
     @admin.action(description="Cancel selected orders", permissions=["change"])
     def cancel(self, request, queryset):
         self._change(request, queryset, Order.Status.CANCELLED)
+
+
+@admin.register(Coupon)
+class CouponAdmin(admin.ModelAdmin):
+    list_display = ("code", "percent", "amount", "ends_on", "max_uses", "uses", "is_active")
+
+    @admin.display(description="used")
+    def uses(self, coupon):
+        return coupon.orders.exclude(status=Order.Status.CANCELLED).count()
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "order", "rating", "text", "is_published")
+    list_editable = ("is_published",)
+    list_filter = ("is_published", "rating")
+    readonly_fields = ("order", "rating", "text")
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(Reminder)
+class ReminderAdmin(ReadOnly, admin.ModelAdmin):
+    list_display = ("order", "date", "send_on", "sent_at")
+
+    def has_change_permission(self, request, obj=None):
+        return False

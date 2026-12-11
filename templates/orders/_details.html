@@ -1,3 +1,4 @@
-{% if design_name %}<span class="block">{{ design_name }}</span>{% endif %}
+{% load i18n %}{% if design_name %}<span class="block">{{ design_name }}</span>{% endif %}
 {% for option in options %}<span class="block">{{ option.name }}: {{ option.value }}</span>{% endfor %}
+{% if photo_url %}<a href="{{ photo_url }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center underline">{% translate "Your photo" %}</a>{% endif %}
 {% if message %}<span class="block">“{{ message }}”</span>{% endif %}

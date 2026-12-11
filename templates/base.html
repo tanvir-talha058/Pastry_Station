@@ -1,10 +1,17 @@
-{% load static i18n tailwind_cli customise %}<!doctype html>
+{% load static i18n tailwind_cli customise seo %}<!doctype html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% translate "Pastry Station" %}{% endblock %}</title>
   <meta name="description" content="{% block description %}{% translate "Coconut cakes, baked to order. Anyone can order, no account needed." %}{% endblock %}">
+  {% get_available_languages as langs %}{% for code, _n in langs %}{% translate_url code as there %}{% if there %}<link rel="alternate" hreflang="{{ code }}" href="{{ request.scheme }}://{{ request.get_host }}{{ there }}">
+  {% if code == LANGUAGE_CODE %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ there }}">
+  {% endif %}{% endif %}{% endfor %}<meta property="og:type" content="website">
+  <meta property="og:site_name" content="{% translate "Pastry Station" %}">
+  <meta property="og:title" content="{% block og_title %}{% translate "Pastry Station" %}{% endblock %}">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% block share %}{% static 'img/share/coconut.jpg' %}{% endblock %}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,17 +36,31 @@
     </div>
   </header>
   <main id="main" class="grow">
-    {% for message in messages %}<p role="alert" class="error mx-auto max-w-3xl px-5 py-3">{{ message }}</p>{% endfor %}
+    {% for message in messages %}<p role="{% if message.level_tag == "success" %}status{% else %}alert{% endif %}" class="{% if message.level_tag == "success" %}font-semibold text-pandan{% else %}error{% endif %} mx-auto max-w-3xl px-5 py-3">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}</main>
   <footer class="bg-pandan text-coconut">
     <div class="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-6 px-5 py-10 md:px-8">
-      <p class="font-display text-4xl font-bold md:text-6xl">{% translate "Pastry Station" %}</p>
+      <div>
+        <p class="font-display text-4xl font-bold md:text-6xl">{% translate "Pastry Station" %}</p>
+        {% if contact.phone or contact.whatsapp or contact.facebook or contact.address %}
+        <address class="mt-2 not-italic">
+          {% if contact.address %}<p>{{ contact.address }}</p>{% endif %}
+          <p class="-mx-3 flex flex-wrap">
+            {% if contact.phone %}<a href="tel:{{ contact.phone|cut:" "|cut:"-" }}" class="flex min-h-11 items-center px-3 underline underline-offset-4">{{ contact.phone }}</a>{% endif %}
+            {% if contact.whatsapp %}<a href="https://wa.me/{{ contact.whatsapp|cut:"+"|cut:" "|cut:"-" }}" class="flex min-h-11 items-center px-3 underline underline-offset-4">WhatsApp</a>{% endif %}
+            {% if contact.facebook|slice:":8" == "https://" %}<a href="{{ contact.facebook }}" class="flex min-h-11 items-center px-3 underline underline-offset-4">Facebook</a>{% endif %}
+          </p>
+        </address>
+        {% endif %}
+      </div>
       <div>
         <nav class="-mx-3 flex flex-wrap" aria-label="{% translate 'Footer' %}">
           <a href="{% url 'home' %}#cakes" class="flex min-h-11 items-center px-3 underline underline-offset-4">{% translate "Cakes" %}</a>
           <a href="{% url 'designs' %}" class="flex min-h-11 items-center px-3 underline underline-offset-4">{% translate "Designs" %}</a>
           <a href="{% url 'home' %}#how" class="flex min-h-11 items-center px-3 underline underline-offset-4">{% translate "How to order" %}</a>
           <a href="{% url 'basket' %}" class="flex min-h-11 items-center px-3 underline underline-offset-4">{% translate "Basket" %}</a>
+          <a href="{% url 'find' %}" class="flex min-h-11 items-center px-3 underline underline-offset-4">{% translate "Find your order" %}</a>
+          {% for p in pages %}<a href="{{ p.get_absolute_url }}" class="flex min-h-11 items-center px-3 underline underline-offset-4">{{ p.title }}</a>{% endfor %}
         </nav>
         <p class="mt-2">{% translate "Pastry Station is a Coconut Station business." %}</p>
       </div>

@@ -64,17 +64,18 @@ def seed_catalogue() -> dict[str, int]:
             continue
         created["Product"] += 1
         sizes = (
-            ("1 lb cake", "১ পাউন্ড কেক", cake, False),
-            ("2 lb cake", "২ পাউন্ড কেক", cake * 2, False),
-            ("Slice", "স্লাইস", slice_, True),
+            ("1 lb cake", "১ পাউন্ড কেক", cake, False, 1),
+            ("2 lb cake", "২ পাউন্ড কেক", cake * 2, False, 2),
+            ("Slice", "স্লাইস", slice_, True, None),
         )
-        for place, (name_en, name_bn, price, is_slice) in enumerate(sizes):
+        for place, (name_en, name_bn, price, is_slice, pounds) in enumerate(sizes):
             Variant.objects.create(
                 product=product,
                 name_en=name_en,
                 name_bn=name_bn,
                 price=Decimal(price),
                 is_slice=is_slice,
+                pounds=pounds,
                 position=place,
             )
             created["Variant"] += 1
@@ -101,6 +102,9 @@ def seed_designs() -> int:
             colour=colour,
             price=price,
             position=position,
+            # Two tiers need a bigger cake and another day.
+            min_pounds=2 if decoration == "tiered" else None,
+            extra_hours=24 if decoration == "tiered" else 0,
         )
         with (LIBRARY / f"{decoration}.webp").open("rb") as picture:
             design.image.save(f"{decoration}.webp", File(picture), save=False)
