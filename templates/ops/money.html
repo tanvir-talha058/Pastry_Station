@@ -1,0 +1,50 @@
+{% extends "ops/base.html" %}{% load i18n %}
+{% block title %}{% translate "Money" %}{% endblock %}
+{% block content %}
+<div class="ops-page">
+  <div class="ops-head"><h1>{% translate "Money" %}</h1><div class="ml-auto flex flex-wrap gap-2">
+      {% for p in periods %}<a class="ops-chip" href="{% querystring days=p %}"{% if p == period %} aria-current="true"{% endif %}>{% blocktranslate with n=p %}{{ n }} days{% endblocktranslate %}</a>{% endfor %}
+      {% if vendors|length > 1 %}<form><input type="hidden" name="days" value="{{ period }}"><select name="vendor" onchange="this.form.submit()" aria-label="{% translate 'Vendor' %}"><option value="">{% translate "All vendors" %}</option>{% for v in vendors %}<option value="{{ v.pk|stringformat:'d' }}"{% if v.pk == vendor %} selected{% endif %}>{{ v.name }}</option>{% endfor %}</select></form>{% endif %}
+    </div></div>
+  <dl class="tiles">
+    <div class="panel"><dt>{% translate "Ordered" %}</dt><dd>৳{{ ordered|floatformat:"-2g" }}</dd><dd class="sub">{% blocktranslate count n=orders %}{{ n }} order{% plural %}{{ n }} orders{% endblocktranslate %}</dd></div>
+    <div class="panel"><dt>{% translate "Received" %}</dt><dd>৳{{ received|floatformat:"-2g" }}</dd><dd class="sub">{% blocktranslate with n=period %}In the last {{ n }} days{% endblocktranslate %}</dd></div>
+    <div class="panel is-key"><dt>{% translate "Still to collect" %}</dt><dd>৳{{ to_collect|floatformat:"-2g" }}</dd><dd class="sub">{% blocktranslate count n=owing_count %}From {{ n }} order, any date{% plural %}From {{ n }} orders, any date{% endblocktranslate %}</dd></div>
+  </dl>
+  {% if to_vendors or user.is_superuser %}
+  <section class="panel mb-4" aria-labelledby="payouts">
+    <div class="panel-head"><h2 id="payouts">{% if user.is_superuser %}{% translate "Paid to vendors" %}{% else %}{% translate "Paid to you" %}{% endif %}</h2>{% if user.is_superuser %}<a href="{% url 'admin:payments_vendorpayment_add' %}">{% translate "Record a payment to a vendor" %}</a>{% endif %}</div>
+    <p class="big-money">৳{{ paid_out|floatformat:"-2g" }}</p>
+    <p>{% blocktranslate with n=period %}In the last {{ n }} days{% endblocktranslate %}</p>
+    {% if to_vendors %}<ul class="rows mt-3">{% for p in to_vendors|slice:":50" %}<li class="flex justify-between gap-4 py-2.5"><span><b>{{ p.date|date:"j M Y" }}</b>, {{ p.get_method_display }}{% if vendors|length > 1 or user.is_superuser %}, {{ p.hub.name }}{% endif %}{% if p.note %}<span class="block opacity-75">{{ p.note }}</span>{% endif %}</span><b>৳{{ p.amount|floatformat:"-2g" }}</b></li>{% endfor %}</ul>{% endif %}
+  </section>
+  {% else %}
+  <section class="panel mb-4"><h2>{% translate "Paid to you" %}</h2><p>{% translate "No payments to you in this period." %}</p></section>
+  {% endif %}
+  {% if checking %}<section class="panel is-alert mb-4"><h2>{% translate "Payments to check" %}</h2><p>{% translate "SSLCommerz marked these as risky. Check them there before baking." %}</p>{% for p in checking %}<p><a class="underline" href="{% url 'ops:board' %}?q={{ p.order.number }}">{{ p.order.number }}</a>: ৳{{ p.amount|floatformat:"-2g" }}</p>{% endfor %}</section>{% endif %}
+  {% if refunds %}<section id="refunds" class="panel is-alert mb-4"><h2>{% translate "Cancelled, but paid for" %}</h2><p>{% translate "You may owe these customers a refund." %}</p>{% for o in refunds %}<p><b>{{ o.number }}</b>: {{ o.name }}, <a class="underline" href="tel:{{ o.phone }}">{{ o.phone }}</a>, ৳{{ o.received|floatformat:"-2g" }}</p>{% endfor %}</section>{% endif %}
+  <section class="panel" aria-labelledby="owing">
+    <div class="panel-head"><h2 id="owing">{% translate "Money to collect" %}</h2>{% if owing %}<a href="{% querystring file='owing' %}">{% translate "Download for Excel" %}</a>{% endif %}</div>
+    {% if owing %}
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="owing"><table class="sheet">
+      <thead><tr><th>{% translate "Order" %}</th><th>{% translate "Customer" %}</th><th>{% translate "For" %}</th><th>{% translate "Status" %}</th><th class="num">{% translate "Total" %}</th><th class="num">{% translate "Paid" %}</th><th class="num">{% translate "Left to pay" %}</th></tr></thead>
+      <tbody>{% for o in owing %}<tr><td><a href="{% url 'ops:board' %}?q={{ o.number }}" class="font-semibold underline">{{ o.number }}</a></td><td>{{ o.name }}<br><a href="tel:{{ o.phone }}">{{ o.phone }}</a></td><td>{{ o.date|date:"j M" }}</td><td><span class="badge" data-status="{{ o.status }}">{{ o.get_status_display }}</span></td><td class="num">৳{{ o.total|floatformat:"-2g" }}</td><td class="num">৳{{ o.received|floatformat:"-2g" }}</td><td class="num"><b>৳{{ o.left|floatformat:"-2g" }}</b></td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p>{% translate "Every order is paid for." %}</p>{% endif %}
+  </section>
+  <div class="ops-grid mt-4">
+    <section class="panel" aria-labelledby="payments">
+      <div class="panel-head"><h2 id="payments">{% translate "Payments received" %}</h2>{% if payments %}<a href="{% querystring file='payments' %}">{% translate "Download for Excel" %}</a>{% endif %}</div>
+      {% if payments %}<ul class="rows">{% for p in payments %}<li class="flex justify-between gap-4 py-2.5"><span><b>{{ p.order.number }}</b> {{ p.order.name }}<span class="block opacity-75">{{ p.paid_at|date:"j M, g:i A" }}, {{ p.get_method_display }}{% if p.recorded_by %}, {{ p.recorded_by.get_short_name }}{% endif %}</span></span><b>৳{{ p.amount|floatformat:"-2g" }}</b></li>{% endfor %}</ul>
+      {% else %}<p>{% translate "None in this period. Record payments from an order on the board." %}</p>{% endif %}
+    </section>
+    <div class="grid content-start gap-4">
+      <div class="panel">{% translate "How customers paid" as t %}{% include "ops/_bars.html" with title=t rows=by_method money=True %}</div>
+      {% if by_vendor %}
+      <section class="panel" aria-labelledby="vendors"><div class="panel-head"><h2 id="vendors">{% translate "By vendor" %}</h2></div>
+        <ul class="rows">{% for v in by_vendor %}<li class="py-3"><b>{{ v.name }}</b><dl class="split"><div><dt>{% translate "Ordered" %}</dt><dd>৳{{ v.ordered|floatformat:"-2g" }}</dd></div><div><dt>{% translate "Received" %}</dt><dd>৳{{ v.received|floatformat:"-2g" }}</dd></div><div><dt>{% translate "To collect" %}</dt><dd>৳{{ v.left|floatformat:"-2g" }}</dd></div><div><dt>{% translate "Paid to vendor" %}</dt><dd>৳{{ v.paid_out|floatformat:"-2g" }}</dd></div></dl></li>{% endfor %}</ul></section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

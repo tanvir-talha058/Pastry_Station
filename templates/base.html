@@ -25,11 +25,12 @@
 <body class="flex min-h-dvh flex-col" data-look="{% block look %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-coconut focus:p-3">{% translate "Skip to content" %}</a>
   <header class="flood relative z-20">
-    <div class="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-3 min-[24rem]:px-5 md:px-8">
+    <div class="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-4 min-[24rem]:px-5 md:px-8">
       <a href="{% url 'home' %}" class="flex min-h-11 items-center font-display text-lg leading-none whitespace-nowrap min-[24rem]:text-xl font-bold sm:text-2xl">{% translate "Pastry Station" %}</a>
       <nav class="flex items-center gap-1 sm:gap-3" aria-label="{% translate 'Main' %}">
         <a href="{% url 'home' %}#cakes" class="hidden min-h-11 items-center px-3 font-semibold sm:flex">{% translate "Cakes" %}</a>
         <a href="{% url 'designs' %}" class="hidden min-h-11 items-center px-3 font-semibold sm:flex">{% translate "Designs" %}</a>
+        <a href="{% url 'home' %}#how" class="hidden min-h-11 items-center px-3 font-semibold md:flex">{% translate "How to order" %}</a>
         {% include "partials/_language_switcher.html" %}
         <a href="{% url 'basket' %}" class="flex min-h-11 items-center gap-2 rounded-full bg-(--ink) px-3 font-semibold text-(--flood) min-[24rem]:px-4 sm:px-5">{% translate "Basket" %}{% if basket_count %} <span class="grid h-6 min-w-6 place-items-center rounded-full bg-icing px-1.5 text-sm text-white">{{ basket_count }}</span>{% endif %}</a>
       </nav>

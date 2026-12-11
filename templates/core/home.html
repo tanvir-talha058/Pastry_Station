@@ -14,31 +14,32 @@
     </div>
   </div>
   <div class="hero-copy">
-    <h1 class="max-w-[13ch] text-4xl leading-[1.05] font-bold text-balance md:text-5xl">{% translate "Coconut cakes, baked to order" %}</h1>
-    <p class="mt-3 max-w-[34ch] text-lg">{% translate "Anyone can order, no account needed. Collect it or have it delivered." %}</p>
+    <h1 class="max-w-[13ch] text-3xl leading-[1.1] font-bold text-balance md:text-4xl">{% translate "Coconut cakes, baked to order" %}</h1>
+    <p class="mt-2 max-w-[30ch] text-lg">{% translate "Anyone can order, no account needed. Collect it or have it delivered." %}</p>
   </div>
   {% if products %}
   <form id="flavours" class="hero-form">
-    <fieldset class="min-w-0">
+    <fieldset class="hero-dock">
       <legend class="sr-only">{% translate "Flavour" %}</legend>
-      <div class="hero-flavours">
+      <div class="dock">
         {% for product in products %}
-        <label class="relative cursor-pointer">
-          <input type="radio" name="flavour" value="{{ product.look }}" data-url="{{ product.get_absolute_url }}" data-name="{{ product.name }}" data-price="{{ product.sizes.0.price|floatformat:'-2g' }}" class="peer sr-only"{% if forloop.first %} checked{% endif %}>
-          {% include "partials/_pill.html" with label=product.name %}
+        <label class="dock-item">
+          <input type="radio" name="flavour" value="{{ product.look }}" data-url="{{ product.get_absolute_url }}" data-name="{{ product.name }}" data-price="{{ product.sizes.0.price|floatformat:'-2g' }}" class="sr-only"{% if forloop.first %} checked{% endif %}>
+          <span class="dock-cake"><img src="{% cake_picture product.look %}" alt="" width="520" height="520"></span>
+          <span class="dock-name">{{ product.name }}</span>
         </label>
         {% endfor %}
       </div>
     </fieldset>
-    <div class="mt-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 md:justify-end">
-      <span id="hero-price" class="font-display text-3xl font-bold">৳{{ products.0.sizes.0.price|floatformat:"-2g" }}</span>
+    <div class="hero-buy">
+      <p><span id="hero-price" class="block font-display text-4xl leading-none font-bold">৳{{ products.0.sizes.0.price|floatformat:"-2g" }}</span><span>{{ products.0.sizes.0.name }}</span></p>
       <a id="order-this" href="{{ products.0.get_absolute_url }}" class="button">{% translate "Order this cake" %}</a>
     </div>
   </form>
   {% endif %}
 </section>
 
-<section class="mx-auto max-w-7xl px-5 pt-16 md:px-8" aria-labelledby="cakes">
+<section class="mx-auto max-w-7xl px-5 pt-16 md:px-8 md:pt-24" aria-labelledby="cakes">
   <h2 id="cakes" class="scroll-mt-6 text-4xl font-bold text-pandan md:text-5xl">{% translate "Our cakes" %}</h2>
   <ul class="cards mt-7">
     {% for product in products %}
@@ -58,10 +59,16 @@
 </section>
 
 {% if designs %}
-<section class="mx-auto max-w-7xl px-5 pt-16 md:px-8" aria-labelledby="designs">
-  <h2 id="designs" class="text-4xl font-bold text-pandan md:text-5xl">{% translate "Pick a design" %}</h2>
-  <p class="mt-2 max-w-[52ch] text-lg">{% translate "Choose one from the library, then make it yours." %}</p>
-  <ul class="cards cards-shelf mt-7">
+<section class="mx-auto max-w-7xl px-5 pt-16 md:px-8 md:pt-24" aria-labelledby="designs">
+  <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+    <div>
+      <h2 id="designs" class="text-4xl font-bold text-pandan md:text-5xl">{% translate "Pick a design" %}</h2>
+      <p class="mt-2 max-w-[52ch] text-lg">{% translate "Choose one from the library, then make it yours." %}</p>
+    </div>
+    <a href="{% url 'designs' %}" class="flex min-h-11 items-center text-lg font-semibold text-pandan underline underline-offset-4">{% translate "See all designs" %}</a>
+  </div>
+  <nav class="chips mt-5" aria-label="{% translate 'Occasion' %}">{% for o in occasions %}<a href="{% url 'designs' %}?occasion={{ o.value }}" class="chip">{{ o.label }}</a>{% endfor %}</nav>
+  <ul class="mosaic mt-6">
     {% for design in designs %}
     <li>
       <a href="{{ design.cakes.0.get_absolute_url }}?design={{ design.pk|unlocalize }}" class="card">
@@ -72,23 +79,31 @@
     </li>
     {% endfor %}
   </ul>
-  <a href="{% url 'designs' %}" class="button mt-8">{% translate "See all designs" %}</a>
 </section>
 {% endif %}
 
-<section class="mx-auto max-w-7xl px-5 py-16 md:px-8" aria-labelledby="how">
-  <h2 id="how" class="text-4xl font-bold text-pandan md:text-5xl">{% translate "How to order" %}</h2>
-  <ol class="steps mt-7">
-    <li>{% translate "Choose a cake and its size." %}</li>
-    <li>{% translate "Pick a design and write your message." %}</li>
-    <li>{% translate "Tell us where and when. The nearest vendor bakes it." %}</li>
-  </ol>
-  {% if reviews %}
-  <h2 class="mt-16 text-4xl font-bold text-pandan md:text-5xl">{% translate "What customers say" %}</h2>
+{% if reviews %}
+<section class="mx-auto max-w-7xl px-5 pt-16 md:px-8 md:pt-24">
+  <h2 class="text-4xl font-bold text-pandan md:text-5xl">{% translate "What customers say" %}</h2>
   {% include "partials/_reviews.html" %}
-  {% endif %}
-  {% if cities %}
-  <p class="mt-10 text-lg"><strong class="font-semibold">{% translate "Where we deliver" %}:</strong> {% for city in cities %}{{ city.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
-  {% endif %}
+</section>
+{% endif %}
+
+<section class="mt-16 bg-water md:mt-24" aria-labelledby="how">
+  <div class="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-5 py-16 md:px-8 md:py-20 lg:grid-cols-[3fr_2fr]">
+    <div>
+      <h2 id="how" class="text-4xl font-bold text-pandan md:text-5xl">{% translate "How to order" %}</h2>
+      <ol class="steps mt-8">
+        <li>{% translate "Choose a cake and its size." %}</li>
+        <li>{% translate "Pick a design and write your message." %}</li>
+        <li>{% translate "Tell us where and when. The nearest vendor bakes it." %}</li>
+      </ol>
+    </div>
+    <dl class="facts">
+      {% if cities %}<div><dt>{% translate "Where we deliver" %}</dt><dd>{% for city in cities %}{{ city.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>{% endif %}
+      {% if pickups %}<div><dt>{% translate "Where to collect" %}</dt><dd>{% for place in pickups %}{{ place.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>{% endif %}
+      <div><dt>{% translate "How early to order" %}</dt><dd>{% blocktranslate with n=notice %}At least {{ n }} hours ahead{% endblocktranslate %}</dd></div>
+    </dl>
+  </div>
 </section>
 {% endblock %}

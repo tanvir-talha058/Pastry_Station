@@ -1,2 +1,2 @@
-{% load i18n %}<section><h2 class="mb-3 text-2xl font-bold text-pandan">{{ title }}</h2>
+{% load i18n %}<section><h2 class="pb-3">{{ title }}</h2>
 {% if rows %}<ul class="grid gap-3">{% for row in rows %}<li class="bar"><span>{{ row.label }}</span><b>{% if money %}৳{% endif %}{{ row.value|floatformat:"-2g" }}</b><i style="width:{{ row.percent|stringformat:'d' }}%"></i></li>{% endfor %}</ul>{% else %}<p>{% translate "None in this period." %}</p>{% endif %}</section>

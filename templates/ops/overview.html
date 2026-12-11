@@ -1,0 +1,49 @@
+{% extends "ops/base.html" %}{% load i18n customise %}
+{% block title %}{% translate "Overview" %}{% endblock %}
+{% block content %}
+<div class="ops-page">
+  <div class="ops-head"><h1>{% translate "Overview" %}</h1><p>{{ today|date:"l j F Y" }}</p></div>
+  {% include "ops/_stats.html" %}
+  <div class="ops-grid">
+    <section class="panel" aria-labelledby="next">
+      <div class="panel-head"><h2 id="next">{% translate "Next orders" %}</h2><a href="{% url 'ops:board' %}">{% translate "Open the order board" %}</a></div>
+      {% if orders %}
+      <ul class="rows">
+        {% for order in orders %}
+        <li><a href="{% url 'ops:board' %}?q={{ order.number }}" class="order-row">
+          <span><b>{{ order.number }}</b><span class="block">{% if order.date == today %}{% translate "Today" %}{% else %}{{ order.date|date:"D j M" }}{% endif %}, {{ order.start|time:"g:i A" }}</span></span>
+          <span class="min-w-0">{% for item in order.items.all %}<span class="block">{{ item.quantity }} × {{ item.name }}</span>{% endfor %}{% if customers %}<span class="block opacity-75">{{ order.name }}</span>{% endif %}</span>
+          <span class="order-row-end"><span class="badge" data-status="{{ order.status }}">{{ order.get_status_display }}</span>{% if order.is_late %} <span class="late">{% translate "Late" %}</span>{% endif %}{% if customers %}<span class="block whitespace-nowrap">{% if order.left > 0 %}৳{{ order.left|floatformat:"-2g" }} {% translate "left" %}{% else %}✓ {% translate "Paid" %}{% endif %}</span>{% endif %}</span>
+        </a></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="py-6">{% translate "No open orders." %}</p>{% endif %}
+    </section>
+    <div class="grid content-start gap-4">
+      {% if money %}
+      <section class="panel" aria-labelledby="money">
+        <div class="panel-head"><h2 id="money">{% translate "Money" %}</h2><a href="{% url 'ops:money' %}">{% translate "See all" %}</a></div>
+        <p>{% translate "Still to collect" %}</p>
+        <p class="big-money">৳{{ money.to_collect|floatformat:"-2g" }}</p>
+        <dl class="split">
+          <div><dt>{% translate "Ordered, 30 days" %}</dt><dd>৳{{ money.ordered|floatformat:"-2g" }}</dd></div>
+          <div><dt>{% translate "Received, 30 days" %}</dt><dd>৳{{ money.received|floatformat:"-2g" }}</dd></div>
+        </dl>
+        {% if money.refunds %}<p class="note">{% blocktranslate count n=money.refunds|length %}{{ n }} cancelled order has been paid for.{% plural %}{{ n }} cancelled orders have been paid for.{% endblocktranslate %} <a href="{% url 'ops:money' %}#refunds">{% translate "Check it" %}</a></p>{% endif %}
+      </section>
+      {% endif %}
+      <section class="panel" aria-labelledby="bake">
+        <div class="panel-head"><h2 id="bake">{% translate "To make for today" %}</h2><a href="{% url 'ops:baking' %}">{% translate "Baking list" %}</a></div>
+        {% if bake.totals %}<ul class="rows">{% for row in bake.totals %}<li class="flex justify-between gap-4 py-2"><span>{{ row.name }}</span><b>{{ row.done }}/{{ row.quantity }}</b></li>{% endfor %}</ul>{% else %}<p>{% translate "Nothing to make today." %}</p>{% endif %}
+      </section>
+    </div>
+  </div>
+  {% if chart %}
+  <section class="panel mt-4">
+    <div class="panel-head"><h2 id="chart-title">{% translate "Sales in the last 7 days" %}</h2><a href="{% url 'ops:sales' %}">{% translate "See sales" %}</a></div>
+    <div id="chart" class="chart is-short" tabindex="0" role="img" aria-labelledby="chart-title" data-orders="{% translate 'Orders' %}" data-sales="{% translate 'Sales' %}"></div>
+    {{ chart|json_script:"chart-data" }}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

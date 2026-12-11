@@ -1,18 +1,47 @@
 {% extends "admin/index.html" %}{% load i18n ops %}
 {% block content %}
-{% shop_stats as stats %}
-{% if stats %}
+{% shop_stats as shop %}
+{% if shop %}
 <style>
-  .dashboard #content { width: auto; max-width: 1100px; }
-  .shop-today { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; padding: 20px 24px; margin-bottom: 24px; background: #e8f1ea; color: #2f5d50; border-radius: 14px; }
-  .shop-today div { display: grid; } .shop-today b { font-size: 28px; line-height: 1.1; } .shop-today .bad { color: #933a57; }
-  .shop-today nav { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
-  .shop-today a:is(:link, :visited) { padding: 12px 20px; font-weight: 600; color: #fff; background: #b24c6b; border-radius: 999px; text-decoration: none; }
-  .shop-today a + a:is(:link, :visited) { background: #2f5d50; }
+  .dashboard #content { width: auto; max-width: 1180px; }
+  .shop { --line: rgb(47 93 80 / .18); color: #40382f; margin-bottom: 36px; }
+  .shop h2 { margin: 32px 0 12px; padding: 0; font-size: 18px; font-weight: 600; color: #2f5d50; background: none; text-transform: none; letter-spacing: 0; }
+  .shop-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .shop-tiles > div { padding: 16px 18px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+  .shop-tiles b { display: block; margin-top: 4px; font-size: 26px; line-height: 1.15; color: #2f5d50; }
+  .shop-tiles .key { background: #2f5d50; color: #fff; } .shop-tiles .key b { color: #fff; }
+  .shop-tiles .bad b { color: #933a57; }
+  .shop-go { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .shop-go a:is(:link, :visited) { padding: 11px 18px; font-weight: 600; color: #2f5d50; background: #fff; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; }
+  .shop-go a:first-child:is(:link, :visited) { color: #fff; background: #b24c6b; border-color: #b24c6b; }
+  .shop-go a:hover { border-color: #2f5d50; }
+  .shop-jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .shop-jobs a:is(:link, :visited) { display: block; padding: 14px 18px; color: #40382f; background: #fff; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; }
+  .shop-jobs a:hover { border-color: #2f5d50; background: #eff5f0; }
+  .shop-jobs b { display: block; font-size: 15px; color: #2f5d50; }
+  html[data-theme="dark"] .shop { color: #40382f; }
 </style>
-<section class="shop-today">
-  {% for stat in stats %}<div{% if stat.is_bad %} class="bad"{% endif %}><b>{% if stat.is_bad %}! {% endif %}{% if stat.is_money %}৳{% endif %}{{ stat.value|floatformat:"-2g" }}</b>{{ stat.label }}</div>{% endfor %}
-  <nav><a href="{% url 'ops:board' %}">{% translate "Open the order board" %}</a>{% if perms.orders.change_order %}<a href="{% url 'ops:sales' %}">{% translate "See sales" %}</a>{% endif %}</nav>
+<section class="shop">
+  <div class="shop-tiles">
+    {% for stat in shop.stats %}<div{% if stat.is_bad %} class="bad"{% endif %}>{{ stat.label }}<b>{% if stat.is_bad %}! {% endif %}{% if stat.is_money %}৳{% endif %}{{ stat.value|floatformat:"-2g" }}</b></div>{% endfor %}
+    {% if shop.money %}<div>{% translate "Received, 30 days" %}<b>৳{{ shop.money.received|floatformat:"-2g" }}</b></div><div class="key">{% translate "Still to collect" %}<b>৳{{ shop.money.to_collect|floatformat:"-2g" }}</b></div>{% endif %}
+  </div>
+  <nav class="shop-go"><a href="{% url 'ops:board' %}">{% translate "Open the order board" %}</a><a href="{% url 'ops:overview' %}">{% translate "Overview" %}</a><a href="{% url 'ops:baking' %}">{% translate "Baking" %}</a>{% if shop.money %}<a href="{% url 'ops:money' %}">{% translate "Money" %}</a><a href="{% url 'ops:sales' %}">{% translate "Sales" %}</a>{% endif %}</nav>
+  {% if user.is_superuser %}
+  <h2>Change the shop</h2>
+  <div class="shop-jobs">
+    <a href="{% url 'admin:catalogue_product_changelist' %}"><b>Cakes and prices</b>Sizes, prices and photos</a>
+    <a href="{% url 'admin:catalogue_design_changelist' %}"><b>Cake designs</b>The gallery customers choose from</a>
+    <a href="{% url 'admin:orders_coupon_changelist' %}"><b>Discount codes</b>Make a code or end one</a>
+    <a href="{% url 'admin:orders_review_changelist' %}?is_published__exact=0"><b>Reviews{% if shop.reviews %} ({{ shop.reviews }} to read){% endif %}</b>Choose which to show</a>
+    <a href="{% url 'admin:payments_vendorpayment_changelist' %}"><b>Payments to vendors</b>Record what you have paid them</a>
+    <a href="{% url 'admin:core_hub_changelist' %}"><b>Vendors</b>Phone numbers and locations</a>
+    <a href="{% url 'admin:core_zone_changelist' %}"><b>Delivery areas</b>Where you deliver, and the fee</a>
+    <a href="{% url 'admin:accounts_user_changelist' %}"><b>Staff</b>Who can sign in</a>
+    <a href="{% url 'admin:core_sitesetting_changelist' %}"><b>Shop settings</b>Contact details, advance payment and limits</a>
+  </div>
+  <h2>Everything else</h2>
+  {% endif %}
 </section>
 {% endif %}
 {{ block.super }}

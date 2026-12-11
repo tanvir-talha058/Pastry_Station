@@ -884,3 +884,146 @@ msgstr "পেমেন্টের পাতা খোলেনি। আবা
 
 msgid "Customer's photo"
 msgstr "ক্রেতার ছবি"
+
+msgid "Where to collect"
+msgstr "কোথা থেকে নেবেন"
+
+msgid "How early to order"
+msgstr "কত আগে অর্ডার করবেন"
+
+#, python-format
+msgid "At least %(n)s hours ahead"
+msgstr "অন্তত %(n)s ঘণ্টা আগে"
+
+msgid "Overview"
+msgstr "এক নজরে"
+
+msgid "Money"
+msgstr "টাকা"
+
+msgid "Next orders"
+msgstr "পরের অর্ডার"
+
+msgid "left"
+msgstr "বাকি"
+
+msgid "No open orders."
+msgstr "কোনো চলমান অর্ডার নেই।"
+
+msgid "See all"
+msgstr "সব দেখুন"
+
+msgid "Still to collect"
+msgstr "এখনো পাওনা"
+
+msgid "Ordered, 30 days"
+msgstr "অর্ডার, ৩০ দিন"
+
+msgid "Received, 30 days"
+msgstr "পাওয়া গেছে, ৩০ দিন"
+
+msgid "Check it"
+msgstr "দেখুন"
+
+msgid "To make for today"
+msgstr "আজকের জন্য বানাতে হবে"
+
+msgid "Baking list"
+msgstr "বেকিং তালিকা"
+
+msgid "Nothing to make today."
+msgstr "আজ কিছু বানাতে হবে না।"
+
+msgid "Sales in the last 7 days"
+msgstr "গত ৭ দিনের বিক্রি"
+
+msgid "Cakes, soonest first"
+msgstr "কেক, আগে যেটা লাগবে"
+
+msgid "How many"
+msgstr "কয়টি"
+
+msgid "Nothing to make that day."
+msgstr "সেদিন কিছু বানাতে হবে না।"
+
+msgid "Orders appear here once they are confirmed."
+msgstr "অর্ডার নিশ্চিত হলে এখানে দেখা যাবে।"
+
+msgid "Ordered"
+msgstr "অর্ডার"
+
+#, python-format
+msgid "In the last %(n)s days"
+msgstr "গত %(n)s দিনে"
+
+msgid "Payments to check"
+msgstr "যাচাই করার পেমেন্ট"
+
+msgid "SSLCommerz marked these as risky. Check them there before baking."
+msgstr "SSLCommerz এগুলো ঝুঁকিপূর্ণ বলেছে। বেকিংয়ের আগে সেখানে যাচাই করুন।"
+
+msgid "Cancelled, but paid for"
+msgstr "বাতিল, কিন্তু টাকা দেওয়া"
+
+msgid "You may owe these customers a refund."
+msgstr "এই ক্রেতাদের টাকা ফেরত দিতে হতে পারে।"
+
+msgid "Money to collect"
+msgstr "যে টাকা পাওনা"
+
+msgid "Download for Excel"
+msgstr "এক্সেল ডাউনলোড"
+
+msgid "For"
+msgstr "কবে"
+
+msgid "Every order is paid for."
+msgstr "সব অর্ডারের টাকা পাওয়া গেছে।"
+
+msgid "Payments received"
+msgstr "পাওয়া পেমেন্ট"
+
+msgid "None in this period. Record payments from an order on the board."
+msgstr "এই সময়ে নেই। বোর্ডের অর্ডার থেকে পেমেন্ট লিখুন।"
+
+msgid "How customers paid"
+msgstr "ক্রেতারা কীভাবে দিয়েছেন"
+
+msgid "By vendor"
+msgstr "ভেন্ডর অনুযায়ী"
+
+msgid "To collect"
+msgstr "পাওনা"
+
+#, python-format
+msgid "%(n)s cancelled order has been paid for."
+msgid_plural "%(n)s cancelled orders have been paid for."
+msgstr[0] "%(n)sটি বাতিল অর্ডারের টাকা দেওয়া হয়েছে।"
+msgstr[1] "%(n)sটি বাতিল অর্ডারের টাকা দেওয়া হয়েছে।"
+
+#, python-format
+msgid "%(n)s order"
+msgid_plural "%(n)s orders"
+msgstr[0] "%(n)sটি অর্ডার"
+msgstr[1] "%(n)sটি অর্ডার"
+
+#, python-format
+msgid "From %(n)s order, any date"
+msgid_plural "From %(n)s orders, any date"
+msgstr[0] "%(n)sটি অর্ডার থেকে, যেকোনো তারিখ"
+msgstr[1] "%(n)sটি অর্ডার থেকে, যেকোনো তারিখ"
+
+msgid "Paid to vendors"
+msgstr "ভেন্ডরদের দেওয়া হয়েছে"
+
+msgid "Paid to you"
+msgstr "আপনাকে দেওয়া হয়েছে"
+
+msgid "Record a payment to a vendor"
+msgstr "ভেন্ডরকে দেওয়া পেমেন্ট লিখুন"
+
+msgid "No payments to you in this period."
+msgstr "এই সময়ে আপনাকে কোনো পেমেন্ট দেওয়া হয়নি।"
+
+msgid "Paid to vendor"
+msgstr "ভেন্ডরকে দেওয়া"

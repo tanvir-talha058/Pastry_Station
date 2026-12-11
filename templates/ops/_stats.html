@@ -1,0 +1,3 @@
+<dl class="tiles">
+  {% for stat in stats %}<div class="panel{% if stat.is_bad %} is-bad{% endif %}"><dt>{{ stat.label }}</dt><dd>{% if stat.is_bad %}<span aria-hidden="true">! </span>{% endif %}{% if stat.is_money %}৳{% endif %}{{ stat.value|floatformat:"-2g" }}</dd></div>{% endfor %}
+</dl>

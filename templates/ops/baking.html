@@ -1,0 +1,28 @@
+{% extends "ops/base.html" %}{% load i18n customise %}
+{% block title %}{% translate "Baking" %}{% endblock %}
+{% block content %}
+<div class="ops-page">
+  <div class="ops-head"><h1>{% translate "Baking" %}</h1><p>{{ day|date:"l j F" }}</p><button type="button" class="ops-chip ml-auto" onclick="print()">{% translate "Print" %}</button></div>
+  <nav class="days" aria-label="{% translate 'Day' %}">{% for d in days %}<a href="{% querystring day=d|date:'Y-m-d' %}"{% if d == day %} aria-current="true"{% endif %}><b>{% if d == today %}{% translate "Today" %}{% else %}{{ d|date:"D j M" }}{% endif %}</b></a>{% endfor %}</nav>
+  {% if cakes %}
+  <div class="ops-grid">
+    <section class="panel" aria-labelledby="cakes"><div class="panel-head"><h2 id="cakes">{% translate "Cakes, soonest first" %}</h2></div>
+      <ul class="rows">
+        {% for cake in cakes %}{% with item=cake.item order=cake.order %}
+        <li class="bake{% if order.status == "ready" %} is-done{% endif %}">
+          <span class="flood" data-look="{{ item.look }}"><img src="{% if item.design_image %}{{ item.design_image.url }}{% else %}{% cake_picture item.look item.is_slice %}{% endif %}" alt=""></span>
+          <div class="min-w-0"><p class="font-display text-xl font-semibold text-pandan">{{ item.quantity }} × {{ item.name }}</p>
+            {% include "orders/_details.html" with design_name=item.design_name options=item.options message=item.message photo_url=item.photo_url %}
+            {% if order.note %}<p class="note">{{ order.note }}</p>{% endif %}</div>
+          <p class="order-row-end"><b>{{ order.start|time:"g:i A" }}</b><a href="{% url 'ops:board' %}?q={{ order.number }}" class="block underline">{{ order.number }}</a><span class="badge" data-status="{{ order.status }}">{{ order.get_status_display }}</span></p>
+        </li>
+        {% endwith %}{% endfor %}
+      </ul>
+    </section>
+    <section class="panel self-start" aria-labelledby="totals"><div class="panel-head"><h2 id="totals">{% translate "How many" %}</h2><b>{{ done }}/{{ count }}</b></div>
+      <ul class="rows">{% for row in totals %}<li class="flex items-center justify-between gap-4 py-2"><span>{{ row.name }}</span><b>{{ row.quantity }}</b></li>{% endfor %}</ul>
+    </section>
+  </div>
+  {% else %}<section class="panel py-12 text-center text-lg"><p>{% translate "Nothing to make that day." %}</p><p>{% translate "Orders appear here once they are confirmed." %}</p></section>{% endif %}
+</div>
+{% endblock %}

@@ -11,11 +11,13 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from apps.accounts.models import StaffScope
 from apps.accounts.roles import Role
 from apps.accounts.tests.factories import StaffFactory
+from apps.core.models import AuditLog
 from apps.core.tests.factories import HubFactory
 from apps.ops import selectors
 from apps.orders.models import Order
 from apps.orders.services import allowed_statuses, change_status
 from apps.orders.tests.test_shop import order_now
+from apps.payments.models import Payment, VendorPayment
 
 pytestmark = pytest.mark.django_db
 
@@ -185,3 +187,93 @@ def test_slots_show_for_the_only_vendor_on_a_day(order, admin_user):
 def test_board_reads_in_bangla(order, client):
     sign_in(client, Role.VENDOR, order.hub)
     assert "অর্ডার" in client.get("/bn/ops/").text
+
+
+def pay(order, amount, status="paid"):
+    return Payment.objects.create(
+        order=order, amount=amount, method="bkash", status=status, paid_at=timezone.now()
+    )
+
+
+def test_money_adds_up(order, client):
+    sign_in(client, Role.VENDOR, order.hub)
+    pay(order, 300)
+    pay(order, 200)
+    pay(order, 400, status="failed")
+    html = client.get("/ops/money/").text
+    for wanted in ("৳1,100", "৳500", "৳600", "bKash"):
+        assert wanted in html
+    assert "৳600" in client.get("/ops/overview/").text
+    assert "৳600" in client.get(BOARD).text
+    pay(order, 600)
+    assert "Every order is paid for" in client.get("/ops/money/").text
+
+
+def test_vendor_sees_only_its_own_money(order, client):
+    sign_in(client, Role.VENDOR, HubFactory(city=order.hub.city))
+    pay(order, 300)
+    for query in ({}, {"vendor": order.hub_id}, {"file": "owing"}, {"file": "payments"}):
+        html = client.get("/ops/money/", query).text
+        assert order.number not in html and "1,100" not in html and "৳300" not in html
+
+
+def test_cancelled_order_that_was_paid_for_is_pointed_out(order, client):
+    sign_in(client, Role.VENDOR, order.hub)
+    pay(order, 300)
+    to(order, Status.CANCELLED)
+    html = client.get("/ops/money/").text
+    assert "Cancelled, but paid for" in html and "Every order is paid for" in html
+
+
+def test_baker_gets_the_baking_list_and_no_money(order, client):
+    sign_in(client, Role.PRODUCTION, order.hub)
+    day = {"day": order.date.isoformat()}
+    assert order.number not in client.get("/ops/baking/", day).text
+    to(order, Status.CONFIRMED)
+    assert order.number in client.get("/ops/baking/", day).text
+    for url in ("/ops/overview/", f"/ops/baking/?day={order.date.isoformat()}", BOARD):
+        html = client.get(url).text
+        assert order.number in html
+        assert "৳" not in html and "Rahim" not in html
+    assert client.get("/ops/money/").status_code == 403
+    assert client.get("/ops/money/", {"file": "payments"}).status_code == 403
+
+
+@pytest.mark.parametrize("url", ["/ops/overview/", "/ops/baking/", "/ops/money/"])
+def test_new_screens_need_signing_in(order, client, url):
+    assert client.get(url).url.startswith(reverse("admin:login"))
+    sign_in(client, Role.VENDOR, order.hub)
+    assert client.get("/bn" + url).status_code == 200
+
+
+def test_download_cannot_carry_a_formula(order, client):
+    Order.objects.update(name='=HYPERLINK("x")')
+    sign_in(client, Role.VENDOR, order.hub)
+    text = client.get("/ops/money/", {"file": "owing"}).text
+    assert order.number in text and ",=HYPER" not in text and "'=HYPERLINK" in text
+
+
+def test_admin_front_page_shows_the_money(order, admin_client):
+    html = admin_client.get("/admin/").text
+    assert "Still to collect" in html and "৳1,100" in html
+
+
+def test_vendor_sees_what_it_has_been_paid_and_nobody_elses(order, client):
+    other = HubFactory(city=order.hub.city)
+    VendorPayment.objects.create(hub=order.hub, amount=777, method="bkash", note="November")
+    VendorPayment.objects.create(hub=other, amount=888, method="cash")
+    sign_in(client, Role.VENDOR, order.hub)
+    html = client.get("/ops/money/").text
+    assert "Paid to you" in html and "৳777" in html and "November" in html
+    for query in ({}, {"vendor": other.pk}):
+        assert "888" not in client.get("/ops/money/", query).text
+    assert client.get(reverse("admin:payments_vendorpayment_add")).status_code == 403
+
+
+def test_head_office_records_a_payment_to_a_vendor(order, admin_client, admin_user):
+    admin_client.post(
+        reverse("admin:payments_vendorpayment_add"),
+        {"hub": order.hub_id, "amount": "500", "date": "2026-12-01", "method": "cash"},
+    )
+    assert VendorPayment.objects.get().recorded_by == admin_user
+    assert AuditLog.objects.filter(action="vendor_payment.recorded").exists()

@@ -1,9 +1,6 @@
 {% load i18n %}<div data-version="{{ version|stringformat:'d' }}" id="board-version"></div>
 <input type="hidden" id="day" name="day" value="{{ day|date:'Y-m-d' }}">
-<dl class="stats">
-  {% for stat in stats %}<div{% if stat.is_bad %} class="is-bad"{% endif %}><dt>{{ stat.label }}</dt><dd>{% if stat.is_bad %}<span aria-hidden="true">! </span>{% endif %}{% if stat.is_money %}৳{% endif %}{{ stat.value|floatformat:"-2g" }}</dd></div>{% endfor %}
-</dl>
-<nav class="days" aria-label="{% translate 'Day' %}">
+{% include "ops/_stats.html" %}<nav class="days" aria-label="{% translate 'Day' %}">
   <a href="{% querystring day=None %}" hx-get="{% url 'ops:board' %}{% querystring day=None %}" hx-target="#board" hx-push-url="true"{% if not day %} aria-current="true"{% endif %}><b>{% translate "All open" %}</b><span>{{ all_count }}</span></a>
   {% for d in days %}{% with iso=d.date|date:"Y-m-d" %}<a href="{% querystring day=iso %}" hx-get="{% url 'ops:board' %}{% querystring day=iso %}" hx-target="#board" hx-push-url="true"{% if d.date == day %} aria-current="true"{% endif %}><b>{% if d.is_today %}{% translate "Today" %}{% else %}{{ d.date|date:"D j M" }}{% endif %}</b><span>{{ d.count }}</span><i style="width:{{ d.percent|stringformat:'d' }}%"></i></a>{% endwith %}{% endfor %}
 </nav>

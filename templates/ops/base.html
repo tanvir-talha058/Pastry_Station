@@ -16,19 +16,21 @@
 <body class="ops" hx-history="false" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-coconut focus:p-3">{% translate "Skip to content" %}</a>
   <header class="ops-header">
-    <a href="{% url 'ops:board' %}" class="hidden min-h-11 items-center sm:flex font-display text-xl leading-none font-bold">{% translate "Pastry Station" %}</a>
-    <nav class="flex flex-wrap items-center" aria-label="{% translate 'Main' %}">
-      {% url 'ops:board' as board_url %}{% url 'ops:sales' as sales_url %}
-      <a href="{{ board_url }}" class="ops-tab"{% if request.path == board_url %} aria-current="page"{% endif %}>{% translate "Orders" %}</a>
-      {% if perms.orders.change_order %}<a href="{{ sales_url }}" class="ops-tab"{% if request.path == sales_url %} aria-current="page"{% endif %}>{% translate "Sales" %}</a>
+    <a href="{% url 'ops:overview' %}" class="ops-brand">{% translate "Pastry Station" %}</a>
+    <nav class="ops-nav" aria-label="{% translate 'Main' %}">
+      {% url 'ops:overview' as u %}<a href="{{ u }}" class="ops-tab"{% if request.path == u %} aria-current="page"{% endif %}>{% translate "Overview" %}</a>
+      {% url 'ops:board' as u %}<a href="{{ u }}" class="ops-tab"{% if request.path == u %} aria-current="page"{% endif %}>{% translate "Orders" %}</a>
+      {% url 'ops:baking' as u %}<a href="{{ u }}" class="ops-tab"{% if request.path == u %} aria-current="page"{% endif %}>{% translate "Baking" %}</a>
+      {% if perms.orders.change_order %}{% url 'ops:money' as u %}<a href="{{ u }}" class="ops-tab"{% if request.path == u %} aria-current="page"{% endif %}>{% translate "Money" %}</a>
+      {% url 'ops:sales' as u %}<a href="{{ u }}" class="ops-tab"{% if request.path == u %} aria-current="page"{% endif %}>{% translate "Sales" %}</a>
       <a href="{% url 'admin:index' %}" class="ops-tab">{% translate "Admin" %}</a>{% endif %}
     </nav>
-    <div class="ml-auto flex items-center gap-2">
-      <span class="hidden sm:inline">{{ request.user.get_short_name }}</span>
+    <div class="ops-me">
+      <span class="hidden lg:block">{{ request.user.get_short_name }}</span>
       {% include "partials/_language_switcher.html" %}
-      <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button class="min-h-11 cursor-pointer px-2 underline underline-offset-4">{% translate "Sign out" %}</button></form>
+      <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button class="min-h-11 cursor-pointer whitespace-nowrap underline underline-offset-4">{% translate "Sign out" %}</button></form>
     </div>
   </header>
-  <main id="main" class="px-4 py-5 md:px-8">{% block content %}{% endblock %}</main>
+  <main id="main" class="ops-main">{% block content %}{% endblock %}</main>
 </body>
 </html>

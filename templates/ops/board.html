@@ -1,8 +1,8 @@
 {% extends "ops/base.html" %}{% load i18n static %}
 {% block title %}{% translate "Orders" %}{% endblock %}
 {% block content %}
-<div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
-  <h1 class="text-3xl font-bold text-pandan">{% translate "Orders" %}</h1>
+<div class="ops-head">
+  <h1>{% translate "Orders" %}</h1>
   <p id="live" class="live" role="status">{% translate "Live" %}</p>
   <button type="button" id="sound" class="ops-chip" aria-pressed="false">{% translate "Sound for new orders" %}</button>
   <form id="filters" class="ml-auto flex w-full gap-3 sm:w-auto" hx-get="{% url 'ops:board' %}" hx-target="#board" hx-push-url="true" hx-include="#day" hx-sync="this:replace" hx-trigger="input changed delay:300ms from:#q, change from:#vendor, submit">

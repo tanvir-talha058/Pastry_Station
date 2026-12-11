@@ -60,10 +60,10 @@
     // As large as the screen allows, whatever the length of the name.
     const fit = () => {
       name.style.fontSize = "100px";
-      const room = Math.min(name.parentElement.clientWidth * 0.94, 1500);
+      const room = name.clientWidth;
       const range = document.createRange();
       range.selectNodeContents(name);
-      const px = Math.min((room / range.getBoundingClientRect().width) * 100, innerHeight * 0.4, 340);
+      const px = Math.min((room / range.getBoundingClientRect().width) * 100, innerHeight * 0.26, 300);
       name.style.fontSize = px + "px";
     };
     const cake = liveCake($("cake"), { flavour: chosen().value, slice: $("cut").checked, drag: true });
@@ -76,6 +76,7 @@
       fit();
       $("hero-price").textContent = "৳" + dataset.price;
       $("order-this").href = dataset.url;
+      if (changed) chosen().closest("label").scrollIntoView({ block: "nearest", inline: "nearest" });
       if (changed && !still) {
         name.animate(
           [{ transform: "translateY(35%) scaleY(.6)", opacity: 0 }, { transform: "none", opacity: 1 }],

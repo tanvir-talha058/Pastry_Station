@@ -12,6 +12,7 @@ from apps.orders.selectors import orders_for
 from apps.orders.services import allowed_statuses, slot_load
 
 from .access import BAKING_STATUSES, can_see_customers, may_move
+from .money import with_money
 
 Status = Order.Status
 COLUMNS = [status for status in Status if status != Status.CANCELLED]
@@ -91,7 +92,12 @@ def board(user, *, day=None, vendor=None, text="") -> dict:
     )
     if text:
         shown = _search(everything, text, user)
-    shown = shown.select_related("hub").prefetch_related("items").order_by("date", "start", "pk")
+    shown = (
+        with_money(shown)
+        .select_related("hub")
+        .prefetch_related("items")
+        .order_by("date", "start", "pk")
+    )
     columns = {status: [] for status in visible}
     for order in shown:
         columns[order.status].append(dress(order, user, now))
@@ -215,3 +221,39 @@ def sales(user, days, vendor=None) -> dict:
         "vendor": vendor,
         "period": days,
     }
+
+
+def baking(user, day) -> dict:
+    """Every cake to make for a day, and how many of each."""
+    orders = (
+        orders_for(user)
+        .filter(date=day, status__in=BAKING_STATUSES)
+        .prefetch_related("items")
+        .order_by("start", "pk")
+    )
+    cakes, totals = [], {}
+    for order in orders:
+        for item in order.items.all():
+            cakes.append({"order": order, "item": item})
+            row = totals.setdefault(
+                item.name, {"name": item.name, "item": item, "quantity": 0, "done": 0}
+            )
+            row["quantity"] += item.quantity
+            if order.status == Status.READY:
+                row["done"] += item.quantity
+    return {
+        "cakes": cakes,
+        "totals": sorted(totals.values(), key=lambda row: (-row["quantity"], row["name"])),
+        "count": sum(row["quantity"] for row in totals.values()),
+        "done": sum(row["done"] for row in totals.values()),
+    }
+
+
+def next_orders(user, limit=7) -> list:
+    """The orders due soonest, with what is left to pay on each."""
+    orders = orders_for(user).exclude(status__in=DONE)
+    if not can_see_customers(user):
+        orders = orders.filter(status__in=BAKING_STATUSES)
+    orders = with_money(orders).prefetch_related("items").order_by("date", "start", "pk")
+    now = timezone.now()
+    return [dress(order, user, now) for order in orders[:limit]]
