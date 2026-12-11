@@ -15,6 +15,7 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
 INSTALLED_APPS = [
+    "modeltranslation",  # must precede the admin
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -23,6 +24,7 @@ INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",
     "django.contrib.staticfiles",
     "apps.core",
+    "apps.accounts",
 ]
 
 MIDDLEWARE = [
@@ -63,6 +65,8 @@ REDIS_URL = env("REDIS_URL", default="redis://localhost:6379/0")
 # Local memory unless CACHE_URL is set; production requires a shared cache (see prod.py).
 CACHES = {"default": env.cache("CACHE_URL", default="locmemcache://")}
 
+AUTH_USER_MODEL = "accounts.User"
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": f"django.contrib.auth.password_validation.{name}"}
     for name in (
@@ -74,6 +78,8 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = "en"
+LANGUAGES = [("en", "English"), ("bn", "বাংলা")]
+MODELTRANSLATION_DEFAULT_LANGUAGE = "en"
 TIME_ZONE = "Asia/Dhaka"
 USE_I18N = True
 USE_TZ = True
