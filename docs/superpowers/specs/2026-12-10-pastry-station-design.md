@@ -56,6 +56,7 @@ This document is the **build roadmap** that Tanvir (development owner) and Claud
 - Python 3.13, **Django 5.2 LTS**, PostgreSQL 16, Redis 7, Celery + celery-beat.
 - Frontend: Django templates, **HTMX**, **Alpine.js**, **Tailwind CSS** (`django-tailwind-cli`, standalone binary, no Node toolchain).
 - Auth: a custom `User` model keyed on a unique, normalized BD mobile number (`+8801XXXXXXXXX`). Customers log in by OTP. Staff use password + **TOTP MFA** (`django-otp`), required for every staff role.
+- Staff roles: super admin, manager, customer service, production, delivery coordinator, rider, finance, marketing. Customer service and manager are separate so that capacity override stays with managers; riders see only their assigned orders while coordinators assign them.
 - Roles are Django Groups plus custom permissions, with **location scoping** (each staff user is assigned to cities and/or hubs, and querysets are filtered by it).
 - Files: `django-storages`, S3-compatible in staging and production, local filesystem in development. Uploads are checked for type, size and pixel dimensions.
 - i18n: Django translation for UI strings. Translatable model fields (product name and description, CMS pages, FAQs) use `django-modeltranslation` with `en` and `bn`.
@@ -73,6 +74,7 @@ This document is the **build roadmap** that Tanvir (development owner) and Claud
 | `scheduling` | DeliverySlot template, SlotCapacity (hub × date × slot), BlackoutDate, SlotReservation (hold → confirmed → released/expired) | P1-11, P2-03 |
 | `cart` | Cart, CartItem (session cart, merged into the user after OTP), server-side pricing | P1-04 |
 | `orders` | Order, OrderItem (price and customization **snapshot**), OrderStatusHistory, status state machine, Quotation, assisted order entry | P2-01, P2-02, P1-03 |
+| `offers` | Coupon (fixed/percent, validity, limits; basic in S2, eligibility and stacking rules in S7) | P1-04, P4-05 |
 | `payments` | Payment, Refund, gateway adapter interface, webhook handling, idempotency keys, payment status derivation | P1-08 – P1-12 |
 | `production` | ProductionTask, job sheet (print view), QualityCheck (mandatory checklist + final photo) | P2-04, P2-05 |
 | `delivery` | Delivery, rider assignment, proof (photo/OTP/signature), COD collection, failed-delivery handling | P2-06, P2-07 |
@@ -82,7 +84,7 @@ This document is the **build roadmap** that Tanvir (development owner) and Claud
 | `dashboard` | Launch dashboard, CSV exports; later Phase 3/4 reports | P2-11, P3-08 |
 | `inventory` *(Phase 3)* | Ingredient, Supplier, Purchase, Recipe (versioned), InventoryTransaction ledger | P3-01 – P3-05 |
 | `finance` *(Phase 3)* | Expense, daily reconciliation (gateway / cash / rider COD), P&L reports | P3-06 – P3-08 |
-| `crm` *(Phase 4)* | Customer 360 view, Segment, Consent + history, SuppressionList, Campaign, Recipient, Coupon/Offer, attribution | P4-01 – P4-07 |
+| `crm` *(Phase 4)* | Customer 360 view, Segment, Consent + history, SuppressionList, Campaign, Recipient, attribution | P4-01 – P4-07 |
 
 Code layout per app: `models.py`, `services.py` (all writes and business rules, transactional), `selectors.py` (read queries scoped by user and location), `views.py` (thin), `forms.py`, `tasks.py`, `templates/<app>/`, `tests/`. Views never write models directly.
 
@@ -100,7 +102,7 @@ Visual direction is set when the storefront is built (using the frontend-design 
 
 ### 6.2 Slot capacity and reservation
 - Capacity unit = **number of orders per hub × date × slot** (Claude's call; can be refined to weight units later without a schema break, since capacity is stored as an integer "units" field).
-- A slot is bookable when it is not past the variant's lead time, is not a blackout date, and `confirmed + active holds < capacity`.
+- A slot is bookable when it is not past the variant's lead time, is not a blackout date, the product is available in that city, and `confirmed + active holds < capacity`.
 - Reservation runs inside `transaction.atomic()` with `select_for_update()` on the SlotCapacity row, creating a **hold** with a TTL (default 15 min, configurable).
 - The hold becomes confirmed on successful payment, or immediately for COD or approved manual orders. A Celery beat task expires stale holds every minute.
 - **Late payment** (callback after the hold expired): the order is moved to `on_hold` and flagged for review. If capacity still exists it is re-reserved; otherwise CS offers an alternative slot or a refund. Slots are never silently overbooked.
@@ -112,7 +114,7 @@ Visual direction is set when the storefront is built (using the frontend-design 
 `received → pending_confirmation → confirmed → scheduled → in_preparation → quality_check → ready → (out_for_delivery | ready_for_pickup) → (delivered | picked_up) → completed`
 Exceptions: `on_hold`, `cancelled`, `failed_delivery`, `returned`.
 - Allowed transitions are defined in one table in `orders/services.py`. Each transition declares the permission it needs and any guards.
-- Guards: `ready` requires a passed QC. `delivered` requires proof. `completed` requires fulfilment **and** (paid in full **or** an approved receivable).
+- Guards: `ready` requires a passed QC. `out_for_delivery` and `ready_for_pickup` are reachable only from `ready`. `delivered` and `picked_up` require proof (delivery photo/OTP/signature, or pickup handover confirmation). `completed` requires fulfilment **and** (paid in full **or** an approved receivable).
 - Every transition writes OrderStatusHistory (actor, timestamp, from, to, reason).
 - **Payment status is independent** of order status: `unpaid, pending, partial, paid, failed, refund_pending, partially_refunded, refunded`. It is derived from verified Payments and Refunds. Due = payable − verified net payments.
 
@@ -140,7 +142,7 @@ Each sprint ends with a working demo locally (and on staging once it exists) and
 |---|---|---|
 | **S0 — Foundation** (wk 1–2) | P0 | Repo scaffold, settings split (dev/test/staging/prod), Docker Compose (pg, redis, mailpit), custom User + phone utils, roles/Groups + location scope, `core` models (City, Hub, Zone, PickupPoint, SiteSetting), AuditLog, base templates + Tailwind/HTMX/Alpine, i18n wiring (bn/en), pytest + factories, ruff, CI (GitHub Actions), ERD generated from models, seed command for Dhaka/Tangail + reference catalogue. Storefront and ops wireframes / design direction. |
 | **S1 — Catalogue & storefront** (wk 3–4) | P1 | `catalogue`, `content`; home, city picker, listing/search/filter, product page with customizer (HTMX price preview), content pages, bilingual. **Staging environment live by end of S1** (Docker Compose deploy + CI deploy job, account-agnostic so it moves to business-owned hosting by swapping credentials). |
-| **S2 — Cart, slots, checkout, payments** (wk 5–6) | P1 | `cart`, `scheduling`, OTP auth, checkout (address/pickup, recipient, date/slot, policy acceptance), server quote, `orders` creation + snapshot, `payments` (Fake + SSLCommerz sandbox + COD + manual), webhook idempotency, hold expiry task, order tracking page + invoice, account pages, quotations. |
+| **S2 — Cart, slots, checkout, payments** (wk 5–6) | P1 | `cart`, `scheduling`, OTP auth, checkout (address/pickup, recipient, date/slot, policy acceptance), server quote, `orders` creation + snapshot, `payments` (Fake + SSLCommerz sandbox + COD + manual), webhook idempotency, hold expiry task, order tracking page + invoice, account pages, quotations, basic coupons (`offers`). |
 | **S3 — Ops: orders & production** (wk 7) | P2 | `/ops/` portal shell + MFA, order queue, assisted order entry, status machine UI, production queue by hub/date, job sheet print view, QC checklist with photo. |
 | **S4 — Delivery, notifications, support, launch** (wk 8) | P2 | `delivery` (rider portal, proof, COD), `notifications` (templates, SMS adapter, logs, Celery), `support` (complaints, SLA, refunds/replacements), launch dashboard + CSV, staging deployment, backups + restore test, launch-gate test run for both cities. **→ Launch.** |
 | **S5 — Inventory & costing** (wk 9) | P3 | Ingredients, suppliers, purchases, versioned recipes, stock ledger (receipts, consumption on production, transfers, wastage, adjustments), product costing. |
@@ -153,6 +155,14 @@ Each sprint gets its own implementation plan (writing-plans) when it starts. The
 **Founder sign-off (Tanvir's decision):** coding starts with S0 now. The S0 foundation doesn't depend on founder choices. S0 produces the ERD, role matrix and wireframes for founder sign-off before S1 feature work. No OpenAPI contract is produced, consistent with Approach A. If the founder insists on one, revisit Approach C.
 
 **Timeline (Tanvir's decision):** launch at week 8 is a **target**, not a fixed date. Cut list agreed in advance, deferred to just after launch if S3–S4 slip: (1) quotation flow (complex designs taken by CS manually as assisted orders instead), (2) printable job-sheet view, (3) CSV exports, (4) the dashboard beyond orders-by-status and daily sales. The launch gate itself (BRD §6) is never cut.
+
+## 7a. Non-functional requirements and handover (BRD p.10–11)
+
+- **Performance:** key pages within 3 seconds; load test of catalogue and slot booking in S4. 99.9% uptime is a proposed target, measured after launch.
+- **Privacy:** collect the minimum data; retention periods are `SiteSetting` values awaiting the founder; customers can request account deletion, which anonymises personal data but keeps financial records. Exports need a permission and are audited.
+- **Reliability:** daily encrypted backups and a tested restore (S4, U15), error monitoring, retrying notification queue.
+- **UAT evidence:** each U01–U16 run records expected result, actual result, evidence, tester, severity and sign-off. No open critical or high defects at launch.
+- **Handover (S4, updated S8):** deployment guide, employee manual, integration setup, schema and backup, UAT and security report, monitoring and maintenance plan, secure credential transfer.
 
 ## 8. Testing
 

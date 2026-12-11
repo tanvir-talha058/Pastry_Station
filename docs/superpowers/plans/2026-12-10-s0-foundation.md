@@ -14,7 +14,7 @@
 
 - Django `>=5.2,<5.3`; Python 3.13; PostgreSQL 16 for dev, test and CI (never SQLite).
 - Money: `DecimalField(max_digits=12, decimal_places=2)`, BDT only, no floats.
-- Phone numbers are stored normalized as `+8801XXXXXXXXX` (13 chars, operator digit 3–9).
+- Phone numbers are stored normalized as `+8801XXXXXXXXX` (14 chars, operator digit 3–9).
 - Languages: `en` (default, no URL prefix) and `bn` (`/bn/` prefix).
 - Nothing city-, hub-, fee- or policy-specific is hard-coded; such values live in models or `SiteSetting`.
 - Staff (`is_staff=True`) must pass TOTP MFA to use `/admin/`.
@@ -59,7 +59,7 @@ docs/architecture/erd.md · docs/architecture/role-matrix.md · docs/design/dire
 - Produces: `DJANGO_SETTINGS_MODULE` values `config.settings.dev|test|prod`; URL name `healthz`; env vars `DATABASE_URL`, `REDIS_URL`, `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`.
 
 - [ ] **Step 1: Git housekeeping.** On `main`, commit the BRD and `docs/` as the initial commit (`chore: add BRD and design docs`), then `git switch -c s0-foundation`.
-- [ ] **Step 2: Start services.** `docker-compose.yml` defines `postgres:16` (db/user/password `pastry`, port 5432, named volume, healthcheck), `redis:7` (6379) and `axllent/mailpit` (1025/8025). Run `docker compose up -d`. Expected: three containers running and healthy.
+- [ ] **Step 2: Start services.** `docker-compose.yml` defines `postgres:16` (db/user/password `pastry`, port 5432, named volume, healthcheck), `redis:7` (6379) and `axllent/mailpit` (1025/8025). Run `docker compose up -d` (or, without Docker, point `DATABASE_URL` at any local Postgres). Expected: three containers running and healthy.
 - [ ] **Step 3: Dependencies.** `uv init --bare` then `uv add "django>=5.2,<5.3" "psycopg[binary]>=3.2" django-environ django-modeltranslation django-otp qrcode django-tailwind-cli django-htmx "celery[redis]>=5.4" gunicorn whitenoise`; `uv add --dev pytest pytest-django factory-boy ruff`. In `pyproject.toml`: `[tool.pytest.ini_options]` with `DJANGO_SETTINGS_MODULE = "config.settings.test"` and `python_files = ["test_*.py"]`; `[tool.ruff]` with `line-length = 100`, `target-version = "py313"`, lint `select = ["E","F","I","B","UP","DJ"]`.
 - [ ] **Step 4: Write the failing test** `apps/core/tests/test_health.py`:
 
@@ -93,7 +93,7 @@ def test_healthz_reports_db_ok(client, db):
 
 **Interfaces:**
 - Produces: `normalize_bd_phone(raw: str) -> str` (raises `django.core.exceptions.ValidationError`).
-- `accounts.User`: fields `phone` (unique, 13 chars), `name`, `email` (blank), `is_staff`, `is_active`, `date_joined`. `USERNAME_FIELD="phone"`, `REQUIRED_FIELDS=["name"]`.
+- `accounts.User`: fields `phone` (unique, 14 chars), `name`, `email` (blank), `is_staff`, `is_active`, `date_joined`. `USERNAME_FIELD="phone"`, `REQUIRED_FIELDS=["name"]`.
 - `User.objects.create_user(phone, name="", password=None, **extra)` and `create_superuser(phone, name, password)`.
 
 - [ ] **Step 1: Write failing tests** in `test_phone.py`:
@@ -171,7 +171,7 @@ def test_rejects_invalid(raw):
 
 **Interfaces:**
 - `roles.py`:
-  - `class Role(models.TextChoices)` with values `SUPER_ADMIN="super_admin"`, `MANAGER="manager"`, `PRODUCTION="production"`, `RIDER="rider"`, `FINANCE="finance"`, `MARKETING="marketing"`.
+  - `class Role(models.TextChoices)` with values `SUPER_ADMIN="super_admin"`, `MANAGER="manager"`, `CUSTOMER_SERVICE="customer_service"`, `PRODUCTION="production"`, `DELIVERY_COORDINATOR="delivery_coordinator"`, `RIDER="rider"`, `FINANCE="finance"`, `MARKETING="marketing"`.
   - `ensure_role_groups() -> None`: idempotent; one Group per role, named by value.
   - `user_has_role(user, role: Role) -> bool`.
 - `StaffScope(user OneToOne related_name="scope", cities M2M City blank, hubs M2M Hub blank, all_locations bool default False)`.
@@ -183,7 +183,7 @@ def test_rejects_invalid(raw):
 - Per-role model permissions are attached by later sprints as their models arrive. S0 only creates the groups.
 
 - [ ] **Step 1: Write failing tests:**
-  - `test_role_groups_exist_after_migrate` (all 6 present)
+  - `test_role_groups_exist_after_migrate` (all 8 present)
   - `test_ensure_role_groups_idempotent`
   - `test_hub_scoped_user_sees_only_that_hub`
   - `test_tangail_city_scope_excludes_dhaka_hubs`
@@ -268,7 +268,8 @@ def test_rejects_invalid(raw):
 
 **Interfaces:**
 - `/admin/` uses `django_otp.admin.OTPAdminSite` (`admin.site.__class__ = OTPAdminSite` in `config/urls.py`). Login requires phone + password + TOTP token.
-- Staff enrol TOTP via the admin `TOTPDevice` page: the super admin creates the device and the staff member scans the QR.
+- The first super admin enrols with `manage.py enrol_totp <phone>`, which prints the provisioning URI and QR code and refuses if a confirmed device exists.
+- Other staff enrol TOTP via the admin `TOTPDevice` page: the super admin creates the device and the staff member scans the QR.
 - `apps.core.tasks.ping() -> str` returns `"pong"` (proves Celery wiring).
 
 - [ ] **Step 1: Write failing tests:**
@@ -351,7 +352,7 @@ def test_rejects_invalid(raw):
 - [ ] **Step 1: ERD.** Write a Mermaid `erDiagram` covering every BRD entity, grouped by app per spec §5.2.
   - S0 models must match Tasks 2–5 exactly. Mark future entities as *planned*.
   - Include the BRD "Core relational model" cardinalities and the Zone/PickupPoint → Hub routing.
-- [ ] **Step 2: Role matrix.** Rows are the 7 BRD roles, customer included. Columns are catalogue, orders, quotations, payments, refunds, production/QC, delivery, complaints, inventory, finance, CRM/campaigns, configuration, reports, capacity override.
+- [ ] **Step 2: Role matrix.** Rows are the 8 staff roles plus customer. Columns are catalogue, orders, quotations, payments, refunds, production/QC, delivery, complaints, inventory, finance, CRM/campaigns, configuration, reports, capacity override.
   - Cell values: `full / scoped / own / view / request / —`.
   - Note the location scoping, that CS can request refunds while Finance approves them, and that capacity override is for managers and super admin only.
 - [ ] **Step 3: Design direction.** Invoke the `frontend-design:frontend-design` skill and write `direction.md`: palette tokens, Latin + Bangla type pairing, photography style, component tone, mobile-first rules.

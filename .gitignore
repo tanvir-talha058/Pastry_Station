@@ -1,1 +1,13 @@
 .superpowers/
+.local/
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+media/
+staticfiles/
+.django_tailwind_cli/
+static/css/tailwind.css
+celerybeat-schedule*
