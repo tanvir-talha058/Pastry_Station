@@ -57,16 +57,97 @@
     // The browser may restore an earlier choice on reload, so read it rather than assume.
     const chosen = () => flavours.querySelector("[name=flavour]:checked");
     const name = $("flavour-name");
-    // As large as the screen allows, whatever the length of the name.
+    // As large as its column allows, whatever the length of the name.
     const fit = () => {
       name.style.fontSize = "100px";
-      const room = name.clientWidth;
       const range = document.createRange();
       range.selectNodeContents(name);
-      const px = Math.min((room / range.getBoundingClientRect().width) * 100, innerHeight * 0.26, 300);
-      name.style.fontSize = px + "px";
+      const room = name.closest("h1").clientWidth;
+      name.style.fontSize = Math.min((room / range.getBoundingClientRect().width) * 100, innerHeight * 0.17, 120) + "px";
     };
     const cake = liveCake($("cake"), { flavour: chosen().value, slice: $("cut").checked, drag: true });
+    // Scrolls the row only, never the page.
+    const reveal = () => {
+      const tile = chosen().closest("label");
+      const row = tile.parentElement;
+      row.scrollTo({ left: tile.offsetLeft - (row.clientWidth - tile.offsetWidth) / 2, behavior: still ? "auto" : "smooth" });
+    };
+    const sprinkles = {
+      strawberry: ["#d8124f", "#f7a1ba", "#fff"], chocolate: ["#5a2d16", "#b98252", "#f3e2d0"], mango: ["#f29a1f", "#ffd27a", "#fff"],
+      blueberry: ["#7d74c9", "#b9b3ee", "#fff"], pandan: ["#6fae4e", "#bfe0a3", "#fff"], velvet: ["#a51d2d", "#e06a76", "#fff"],
+    };
+    // A new flavour: its sprinkles fly out, the cake lands, the price rolls to its new value.
+    const celebrate = (value, price) => {
+      const art = document.querySelector(".h-art");
+      const colours = sprinkles[value] || sprinkles[Object.keys(sprinkles).find((k) => value.includes(k))] || ["#e8527f", "#f7c873", "#fff"];
+      const reach = art.clientWidth * 0.26;
+      for (const old of art.querySelectorAll(".h-bit")) old.remove();
+      for (let i = 0; i < 26; i++) {
+        const bit = document.createElement("span");
+        bit.className = "h-bit";
+        bit.style.background = colours[i % colours.length];
+        art.append(bit);
+        const angle = (i / 26) * Math.PI * 2;
+        const far = reach * (0.7 + Math.random() * 0.6);
+        const x = Math.cos(angle) * far;
+        const y = Math.sin(angle) * far * 0.6;
+        const spin = Math.random() * 720 - 360;
+        bit.animate(
+          [
+            { transform: "translate(0, 0) scale(.3)", opacity: 1 },
+            { transform: `translate(${x}px, ${y - 30}px) rotate(${spin}deg)`, opacity: 1, offset: 0.55, easing: "ease-in" },
+            { transform: `translate(${x * 1.1}px, ${y + 90}px) rotate(${spin * 1.4}deg)`, opacity: 0 },
+          ],
+          { duration: 1000 + Math.random() * 500, easing: "cubic-bezier(.1,.8,.3,1)" },
+        ).onfinish = () => bit.remove();
+      }
+      for (const el of [$("art"), $("cake")]) {
+        el.animate([{ transform: "translateY(-9%)" }, { transform: "translateY(0) scale(1.02, .97)", offset: 0.6 }, { transform: "none" }], { duration: 480, easing: "ease-out" });
+      }
+      const label = $("hero-price");
+      const to = Number(price.replace(/\D/g, ""));
+      const from = Number(label.textContent.replace(/\D/g, ""));
+      const began = performance.now();
+      const roll = (now) => {
+        if (chosen().dataset.price !== price) return;
+        const t = Math.min(1, Math.max(0, (now - began) / 450));
+        label.textContent = "৳" + (t < 1 ? Math.round(from + (to - from) * t).toLocaleString("en-IN") : price);
+        if (t < 1) requestAnimationFrame(roll);
+      };
+      requestAnimationFrame(roll);
+    };
+    if (!still) {
+      const hero = document.querySelector(".h-hero");
+      const pause = $("pause");
+      const off = () => document.body.classList.contains("motion-off");
+      pause.hidden = false;
+      pause.addEventListener("click", () => {
+        const now = document.body.classList.toggle("motion-off");
+        pause.textContent = now ? pause.dataset.on : pause.dataset.off;
+        hero.style.setProperty("--mx", 0);
+        hero.style.setProperty("--my", 0);
+      });
+      hero.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch" || off()) return;
+        const box = hero.getBoundingClientRect();
+        hero.style.setProperty("--mx", (((e.clientX - box.left) / box.width) * 2 - 1).toFixed(3));
+        hero.style.setProperty("--my", (((e.clientY - box.top) / box.height) * 2 - 1).toFixed(3));
+      });
+      // Cake and design cards lean towards the pointer.
+      for (const card of document.querySelectorAll(".home .card")) {
+        const photo = card.querySelector(".card-photo");
+        card.addEventListener("pointermove", (e) => {
+          if (e.pointerType === "touch" || off()) return;
+          const box = card.getBoundingClientRect();
+          photo.style.setProperty("--tilt-y", (((e.clientX - box.left) / box.width - 0.5) * 14).toFixed(1) + "deg");
+          photo.style.setProperty("--tilt-x", ((0.5 - (e.clientY - box.top) / box.height) * 12).toFixed(1) + "deg");
+        });
+        card.addEventListener("pointerleave", () => {
+          photo.style.removeProperty("--tilt-y");
+          photo.style.removeProperty("--tilt-x");
+        });
+      }
+    }
     const show = () => {
       const { value, dataset } = chosen();
       cake.set({ flavour: value, slice: $("cut").checked });
@@ -74,9 +155,17 @@
       const changed = name.textContent !== dataset.name;
       name.textContent = dataset.name;
       fit();
-      $("hero-price").textContent = "৳" + dataset.price;
-      $("order-this").href = dataset.url;
-      if (changed) chosen().closest("label").scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (changed && !still) celebrate(value, dataset.price);
+      else $("hero-price").textContent = "৳" + dataset.price;
+      $("hero-size").textContent = dataset.size;
+      for (const link of document.querySelectorAll("[data-order]")) link.href = dataset.url;
+      // Strawberry has a photo. The rest are in 3D.
+      const photo = value === "strawberry";
+      $("art").hidden = !photo;
+      $("berries").hidden = !photo;
+      $("cake").hidden = photo;
+      document.querySelector(".h-cut").hidden = photo;
+      if (changed) reveal();
       if (changed && !still) {
         name.animate(
           [{ transform: "translateY(35%) scaleY(.6)", opacity: 0 }, { transform: "none", opacity: 1 }],
@@ -85,10 +174,149 @@
       }
     };
     show();
+    reveal();
     flavours.addEventListener("change", show);
+    for (const arrow of flavours.querySelectorAll("[data-flavour-step]")) {
+      arrow.addEventListener("click", () => {
+        const all = [...flavours.querySelectorAll("[name=flavour]")];
+        all[(all.indexOf(chosen()) + Number(arrow.dataset.flavourStep) + all.length) % all.length].checked = true;
+        show();
+      });
+    }
     $("cut").addEventListener("change", show);
     addEventListener("resize", fit);
     document.fonts.ready.then(fit);
+  }
+
+  const kitchen = $("kitchen");
+  if (kitchen) {
+    const data = JSON.parse($("kitchen-data").textContent);
+    const [design, message, bar] = [$("k-design"), $("k-message"), kitchen.querySelector(".k-bar")];
+    const cakeNow = () => kitchen.querySelector("[name=k-cake]:checked");
+    const designNow = () => data.designs.find((d) => String(d.id) === design.value);
+    const none = design.options[0];
+    const taka = (n) => "৳" + n.toLocaleString("en-IN");
+    let baker = null;
+
+    // Only the designs that can go on this cake.
+    const list = () => {
+      const was = design.value;
+      const fits = data.designs.filter((d) => d.cakes.some((c) => c.look === cakeNow().value));
+      design.replaceChildren(none, ...fits.map((d) => new Option(d.name + (d.price ? " (+" + taka(d.price) + ")" : ""), d.id)));
+      design.value = fits.some((d) => String(d.id) === was) ? was : "";
+    };
+    const wish = () => {
+      const picked = designNow();
+      return { flavour: cakeNow().value, decoration: picked ? picked.decoration : "", colour: picked ? picked.colour : "", message: message.value };
+    };
+    const update = () => {
+      const look = cakeNow().value;
+      const picked = designNow();
+      const base = picked ? picked.cakes.find((c) => c.look === look) : data.cakes[look];
+      $("k-name").textContent = cakeNow().dataset.name;
+      $("k-price").textContent = taka(base.price + (picked ? picked.price : 0));
+      $("k-order").href = data.cakes[look].url + (picked ? "?design=" + picked.id : "");
+      if (baker) baker.set(wish());
+    };
+    const pauseLabel = () => {
+      const { on, off } = $("k-pause").dataset;
+      $("k-pause").textContent = baker.playing ? off : on;
+    };
+    const step = (name, all) => {
+      const order = ["stack", "ice", "pipe", "design", "write"];
+      const at = order.indexOf(name === "drip" ? "ice" : name);
+      for (const button of bar.querySelectorAll("[data-step-to]")) {
+        const mine = button.dataset.stepTo;
+        button.parentElement.hidden = !all.includes(mine);
+        button.dataset.state = name === "done" || order.indexOf(mine) < at ? "done" : order.indexOf(mine) === at ? "now" : "";
+      }
+      const done = name === "done";
+      $("k-pause").hidden = $("k-skip").hidden = done || still;
+      $("k-again").hidden = !done || still;
+      pauseLabelSoon();
+    };
+    const pauseLabelSoon = () => baker && pauseLabel();
+
+    list();
+    update();
+    kitchen.addEventListener("change", (e) => {
+      if (e.target.name === "k-cake") list();
+      if (e.target !== message) update();
+    });
+    let typing;
+    message.addEventListener("input", () => {
+      clearTimeout(typing);
+      typing = setTimeout(update, 600);
+    });
+    $("k-form").addEventListener("submit", (e) => e.preventDefault());
+    $("k-order").addEventListener("click", () => {
+      try {
+        sessionStorage.setItem("design-draft", JSON.stringify({ design: design.value, message: message.value, colour: "" }));
+      } catch {
+        // Without storage the customer types the message again on the next page.
+      }
+    });
+    $("k-pause").addEventListener("click", () => {
+      baker.play(!baker.playing);
+      pauseLabel();
+    });
+    $("k-skip").addEventListener("click", () => baker.skip());
+    $("k-again").addEventListener("click", () => baker.again());
+    for (const button of bar.querySelectorAll("[data-step-to]")) {
+      button.addEventListener("click", () => {
+        baker.jump(button.dataset.stepTo);
+        pauseLabel();
+      });
+    }
+    // The cake picked at the top of the page is the one on the counter.
+    if (flavours) {
+      const match = () => {
+        const tile = flavours.querySelector("[name=flavour]:checked");
+        const same = kitchen.querySelector(`[name=k-cake][value="${tile.value}"]`);
+        if (!same || same.checked) return;
+        same.checked = true;
+        list();
+        update();
+      };
+      for (const link of document.querySelectorAll('a[href="#kitchen"]')) {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          match();
+          kitchen.scrollIntoView({ behavior: still ? "auto" : "smooth" });
+          if (baker) baker.again();
+        });
+      }
+    }
+    // Fetch the baker when the customer gets near, and start once in view.
+    const address = document.currentScript.dataset.baker;
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        import(address)
+          .then((module) => module.openKitchen($("baker"), { onStep: step }))
+          .then((made) => {
+            baker = made;
+            baker.set(wish());
+            bar.hidden = false;
+            if (still) return baker.skip();
+            baker.play(false);
+            const seen = new IntersectionObserver(
+              ([it]) => {
+                if (!it.isIntersecting) return;
+                seen.disconnect();
+                baker.start();
+                pauseLabel();
+              },
+              { threshold: 0.45 },
+            );
+            seen.observe($("baker"));
+          })
+          .catch((error) => console.warn("The baker could not start.", error));
+      },
+      { rootMargin: "600px" },
+    );
+    near.observe(kitchen);
   }
 
   const builder = $("builder");

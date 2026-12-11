@@ -2,7 +2,8 @@ from django import template
 from django.templatetags.static import static
 
 from apps.catalogue.customise import field_name as name_for
-from apps.catalogue.models import Product
+from apps.catalogue.models import Design, Product
+from apps.catalogue.selectors import designs_on_cakes, products_on_sale
 
 register = template.Library()
 
@@ -25,4 +26,15 @@ def cake_pictures():
         f"{look}{suffix}": static(f"img/cakes/{look}{suffix}.webp")
         for look in Product.Look.values
         for suffix in ("", "-slice")
+    }
+
+
+@register.simple_tag
+def shop_menu():
+    """What the menu at the top of every page lists."""
+    products = list(products_on_sale())
+    used = {design.occasion for design in designs_on_cakes(products)}
+    return {
+        "products": products,
+        "occasions": [choice for choice in Design.Occasion if choice in used],
     }

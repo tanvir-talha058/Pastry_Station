@@ -14,7 +14,7 @@
   </div>
   <form id="builder" method="post" enctype="multipart/form-data" action="{% url 'basket' %}" data-look="{{ product.look }}" class="builder-panel">
     {% csrf_token %}
-    <h1 class="text-4xl leading-tight font-bold text-pandan md:text-5xl">{{ product.name }}</h1>
+    <h1 class="text-4xl leading-tight font-bold text-berry md:text-5xl">{{ product.name }}</h1>
     {% if product.description %}<p class="mt-2 max-w-[50ch] text-lg">{{ product.description }}</p>{% endif %}
     <fieldset class="mt-6">
       <legend class="mb-2 font-semibold">{% translate "Size" %}</legend>
@@ -75,15 +75,15 @@
       {% include "partials/_stepper.html" with id="quantity" value=1 %}
     </div>
     <div class="builder-bar">
-      <output id="price" for="quantity message" class="font-display text-3xl font-bold text-pandan">৳{{ product.sizes.0.price|floatformat:"-2g" }}</output>
+      <output id="price" for="quantity message" class="font-display text-3xl font-bold text-berry">৳{{ product.sizes.0.price|floatformat:"-2g" }}</output>
       <button class="button">{% translate "Add to basket" %}</button>
     </div>
   </form>
 </div>
 {% if reviews or product.photo %}
-<section class="mx-auto max-w-7xl px-5 py-14 md:px-8">
+<section class="mx-auto max-w-[92rem] px-5 py-14 md:px-8">
   {% if product.photo %}<img src="{{ product.photo.url }}" alt="{{ product.name }}" loading="lazy" class="mb-12 max-h-[34rem] w-full rounded-3xl object-cover">{% endif %}
-  {% if reviews %}<h2 class="text-4xl font-bold text-pandan">{% translate "What customers say" %}</h2>
+  {% if reviews %}<h2 class="text-4xl font-bold text-berry">{% translate "What customers say" %}</h2>
   {% include "partials/_reviews.html" %}{% endif %}
 </section>
 {% endif %}

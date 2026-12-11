@@ -1,8 +1,8 @@
 {% extends "base.html" %}{% load i18n l10n %}
 {% block title %}{% translate "Cake designs" %} | {% translate "Pastry Station" %}{% endblock %}
 {% block content %}
-<div class="mx-auto max-w-7xl px-5 py-10 md:px-8">
-  <h1 class="text-4xl font-bold text-pandan md:text-5xl">{% translate "Cake designs" %}</h1>
+<div class="mx-auto max-w-[92rem] px-5 py-10 md:px-8">
+  <h1 class="text-4xl font-bold text-berry md:text-5xl">{% translate "Cake designs" %}</h1>
   <p class="mt-2 max-w-[52ch] text-lg">{% translate "Open a design to turn it, try it on any cake and write your message." %}</p>
   <section id="gallery" aria-label="{% translate 'Cake designs' %}">
     <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3" hx-target="#gallery" hx-select="#gallery" hx-swap="outerHTML" hx-push-url="true">
@@ -43,14 +43,14 @@
   </div>
   <form method="dialog" class="viewer-panel">
     <div class="flex items-start justify-between gap-3">
-      <h2 id="viewer-name" class="text-3xl leading-tight font-bold text-pandan md:text-4xl"></h2>
+      <h2 id="viewer-name" class="text-3xl leading-tight font-bold text-berry md:text-4xl"></h2>
       <button type="submit" class="ops-chip shrink-0">{% translate "Close" %}</button>
     </div>
     <p id="viewer-about"></p>
     <fieldset class="min-w-0"><legend class="mb-2 font-semibold">{% translate "Cake" %}</legend><div id="viewer-cakes" class="flex flex-wrap gap-2"></div></fieldset>
     <fieldset id="viewer-colour" class="min-w-0"><legend class="mb-2 font-semibold">{% translate "Colour" %}</legend><div id="viewer-colours" class="flex flex-wrap gap-3"></div></fieldset>
     <div id="viewer-write"><label for="viewer-message" class="mb-1 block font-semibold">{% translate "Message on the cake (optional)" %}</label><input id="viewer-message" maxlength="40" autocomplete="off" class="field"></div>
-    <div class="viewer-bar"><output id="viewer-price" class="font-display text-3xl font-bold text-pandan"></output><a id="viewer-go" class="button">{% translate "Choose this design" %}</a></div>
+    <div class="viewer-bar"><output id="viewer-price" class="font-display text-3xl font-bold text-berry"></output><a id="viewer-go" class="button">{% translate "Choose this design" %}</a></div>
   </form>
 </dialog>
 <template id="viewer-pill"><label class="relative cursor-pointer"><input type="radio" class="peer sr-only">{% include "partials/_pill.html" with label="" %}</label></template>

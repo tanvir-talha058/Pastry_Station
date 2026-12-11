@@ -12,7 +12,7 @@ from .selectors import designs_for, designs_on_cakes, products_on_sale
 SORTS = {"low": lambda design: design.price, "high": lambda design: -design.price}
 
 
-def _for_preview(design) -> dict:
+def for_preview(design) -> dict:
     """What the 3D preview needs to know about a design."""
     cakes = []
     for cake in design.cakes:
@@ -50,7 +50,7 @@ def designs(request):
     if sort in SORTS:
         shown.sort(key=SORTS[sort])
     for design in shown:
-        design.preview = json.dumps(_for_preview(design))
+        design.preview = json.dumps(for_preview(design))
     return render(
         request,
         "catalogue/designs.html",

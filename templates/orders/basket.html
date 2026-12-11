@@ -1,21 +1,21 @@
 {% extends "base.html" %}{% load i18n customise %}
 {% block title %}{% translate "Your basket" %} | {% translate "Pastry Station" %}{% endblock %}
 {% block content %}
-<div class="mx-auto max-w-7xl px-5 py-10 md:px-8">
+<div class="mx-auto max-w-[92rem] px-5 py-10 md:px-8">
   {% if lines %}
-  <h1 class="text-4xl font-bold text-pandan md:text-5xl">{% translate "Your basket" %}</h1>
+  <h1 class="text-4xl font-bold text-berry md:text-5xl">{% translate "Your basket" %}</h1>
   <div class="mt-6 grid items-start gap-x-16 gap-y-8 lg:grid-cols-[2fr_1fr]">
     <ul>
       {% for line in lines %}
       <li class="grid grid-cols-[auto_1fr] gap-x-5 gap-y-4 border-t border-husk/15 py-6 sm:grid-cols-[auto_1fr_auto]">
         <a href="{{ line.variant.product.get_absolute_url }}" data-look="{{ line.variant.product.look }}" class="flood block size-24 overflow-hidden rounded-2xl sm:size-32" aria-hidden="true" tabindex="-1">{% if line.design %}<img src="{{ line.design.image.url }}" alt="" class="size-full object-cover">{% else %}<img src="{% cake_picture line.variant.product.look line.variant.is_slice %}" alt="">{% endif %}</a>
         <div class="min-w-0">
-          <p class="font-display text-2xl font-semibold text-pandan">{{ line.variant.product.name }}</p>
+          <p class="font-display text-2xl font-semibold text-berry">{{ line.variant.product.name }}</p>
           <p>{{ line.variant.name }}</p>
           {% include "orders/_details.html" with design_name=line.design.name options=line.options message=line.message photo_url=line.photo_url %}
         </div>
         <div class="col-span-2 flex items-center justify-between gap-x-2 gap-y-3 flex-wrap sm:col-span-1 sm:flex-col sm:items-end">
-          <p class="order-last font-display text-xl min-[24rem]:text-2xl font-semibold text-pandan sm:order-first">৳{{ line.total|floatformat:"-2g" }}</p>
+          <p class="order-last font-display text-xl min-[24rem]:text-2xl font-semibold text-berry sm:order-first">৳{{ line.total|floatformat:"-2g" }}</p>
           <div class="flex items-center gap-3 sm:gap-4">
             <form method="post" action="{% url 'basket-line' line.key %}">
               {% csrf_token %}<input type="hidden" name="quantity" value="0">
@@ -32,7 +32,7 @@
       {% endfor %}
     </ul>
     <aside class="rounded-3xl bg-water p-6 lg:sticky lg:top-6">
-      <p class="flex justify-between font-display text-2xl font-bold text-pandan"><span>{% translate "Subtotal" %}</span><span>৳{{ subtotal|floatformat:"-2g" }}</span></p>
+      <p class="flex justify-between font-display text-2xl font-bold text-berry"><span>{% translate "Subtotal" %}</span><span>৳{{ subtotal|floatformat:"-2g" }}</span></p>
       {% if coupon %}
       <div class="mt-1 flex items-center justify-between gap-3 text-lg"><span>{{ coupon.code }}</span><span>−৳{{ discount|floatformat:"-2g" }}</span></div>
       <form method="post" action="{% url 'coupon' %}">{% csrf_token %}<button class="min-h-11 cursor-pointer underline">{% translate "Remove the code" %}</button></form>
@@ -49,7 +49,7 @@
   <div class="grid items-center gap-8 text-center md:grid-cols-2 md:text-left">
     <img src="{% cake_picture 'pandan' True %}" alt="" width="520" height="520" class="mx-auto w-full max-w-sm md:order-last md:max-w-lg">
     <div>
-      <h1 class="text-4xl font-bold text-pandan md:text-6xl">{% translate "Your basket is empty." %}</h1>
+      <h1 class="text-4xl font-bold text-berry md:text-6xl">{% translate "Your basket is empty." %}</h1>
       <a href="{% url 'home' %}#cakes" class="button mt-7">{% translate "Choose a cake" %}</a>
     </div>
   </div>

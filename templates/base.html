@@ -17,30 +17,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap">
   {% tailwind_css %}
-  <script type="importmap">{"imports": {"three": "{% static 'vendor/three/three.module.min.js' %}", "three-room": "{% static 'vendor/three/RoomEnvironment.js' %}", "cake-decorations": "{% static 'js/decorations.js' %}"}}</script>
+  <script type="importmap">{"imports": {"cake3d": "{% static 'js/cake3d.js' %}", "three": "{% static 'vendor/three/three.module.min.js' %}", "three-room": "{% static 'vendor/three/RoomEnvironment.js' %}", "cake-decorations": "{% static 'js/decorations.js' %}"}}</script>
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
   <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
   {% block extra_head %}{% endblock %}
 </head>
-<body class="flex min-h-dvh flex-col" data-look="{% block look %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body class="flex min-h-dvh flex-col{% block body_class %}{% endblock %}" data-look="{% block look %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-coconut focus:p-3">{% translate "Skip to content" %}</a>
-  <header class="flood relative z-20">
-    <div class="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-4 min-[24rem]:px-5 md:px-8">
-      <a href="{% url 'home' %}" class="flex min-h-11 items-center font-display text-lg leading-none whitespace-nowrap min-[24rem]:text-xl font-bold sm:text-2xl">{% translate "Pastry Station" %}</a>
-      <nav class="flex items-center gap-1 sm:gap-3" aria-label="{% translate 'Main' %}">
-        <a href="{% url 'home' %}#cakes" class="hidden min-h-11 items-center px-3 font-semibold sm:flex">{% translate "Cakes" %}</a>
-        <a href="{% url 'designs' %}" class="hidden min-h-11 items-center px-3 font-semibold sm:flex">{% translate "Designs" %}</a>
-        <a href="{% url 'home' %}#how" class="hidden min-h-11 items-center px-3 font-semibold md:flex">{% translate "How to order" %}</a>
-        {% include "partials/_language_switcher.html" %}
-        <a href="{% url 'basket' %}" class="flex min-h-11 items-center gap-2 rounded-full bg-(--ink) px-3 font-semibold text-(--flood) min-[24rem]:px-4 sm:px-5">{% translate "Basket" %}{% if basket_count %} <span class="grid h-6 min-w-6 place-items-center rounded-full bg-icing px-1.5 text-sm text-white">{{ basket_count }}</span>{% endif %}</a>
-      </nav>
-    </div>
-  </header>
+  {% block header %}<div class="flood relative z-20">{% include "partials/_header.html" %}</div>{% endblock %}
   <main id="main" class="grow">
-    {% for message in messages %}<p role="{% if message.level_tag == "success" %}status{% else %}alert{% endif %}" class="{% if message.level_tag == "success" %}font-semibold text-pandan{% else %}error{% endif %} mx-auto max-w-3xl px-5 py-3">{{ message }}</p>{% endfor %}
+    {% for message in messages %}<p role="{% if message.level_tag == "success" %}status{% else %}alert{% endif %}" class="{% if message.level_tag == "success" %}font-semibold text-berry{% else %}error{% endif %} mx-auto max-w-3xl px-5 py-3">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}</main>
-  <footer class="bg-pandan text-coconut">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-6 px-5 py-10 md:px-8">
+  <footer class="bg-berry text-coconut">
+    <div class="mx-auto flex max-w-[92rem] flex-wrap items-end justify-between gap-6 px-5 py-10 md:px-8">
       <div>
         <p class="font-display text-4xl font-bold md:text-6xl">{% translate "Pastry Station" %}</p>
         {% if contact.phone or contact.whatsapp or contact.facebook or contact.address %}
@@ -68,7 +57,7 @@
     </div>
   </footer>
   {% cake_pictures as pictures %}{{ pictures|json_script:"cake-pictures" }}
-  <script src="{% static 'js/shop.js' %}" data-cake3d="{% static 'js/cake3d.js' %}"></script>
+  <script src="{% static 'js/shop.js' %}" data-cake3d="{% static 'js/cake3d.js' %}" data-baker="{% static 'js/baker.js' %}"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

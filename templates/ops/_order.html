@@ -1,6 +1,6 @@
 {% load i18n customise %}<div class="drawer-body" data-move="{% url 'ops:move' order.pk %}" data-number="{{ order.number }}">
   <div class="flex items-start justify-between gap-4">
-    <div><h2 class="text-3xl font-bold text-pandan">{{ order.number }}</h2><p>{{ order.get_status_display }}{% if order.is_late %} <span class="late"><span aria-hidden="true">!</span> {% translate "Late" %}</span>{% endif %}</p></div>
+    <div><h2 class="text-3xl font-bold text-berry">{{ order.number }}</h2><p>{{ order.get_status_display }}{% if order.is_late %} <span class="late"><span aria-hidden="true">!</span> {% translate "Late" %}</span>{% endif %}</p></div>
     <button type="button" class="ops-chip" data-close>{% translate "Close" %}</button>
   </div>
   <p class="mt-4 text-lg font-semibold">{{ order.date|date:"l j F" }}, {{ order.start|time:"g:i A" }} – {{ order.end|time:"g:i A" }}</p>
@@ -8,7 +8,7 @@
   {% for item in order.items.all %}
   <section class="mt-5 border-t border-husk/15 pt-5">
     <div class="flood overflow-hidden rounded-2xl" data-look="{{ item.look }}"><img src="{% if item.design_image %}{{ item.design_image.url }}{% else %}{% cake_picture item.look item.is_slice %}{% endif %}" alt="{{ item.design_name }}" class="mx-auto w-full {% if item.design_image %}aspect-square object-cover{% else %}aspect-3/2 object-contain{% endif %}"></div>
-    <h3 class="mt-3 text-2xl font-semibold text-pandan">{{ item.quantity }} × {{ item.name }}</h3>
+    <h3 class="mt-3 text-2xl font-semibold text-berry">{{ item.quantity }} × {{ item.name }}</h3>
     <p class="text-lg">{% include "orders/_details.html" with design_name=item.design_name options=item.options message=item.message %}</p>
     {% if item.photo_url %}<a href="{{ item.photo_url }}" target="_blank" rel="noopener" class="mt-3 block"><span class="font-semibold">{% translate "Customer's photo" %}</span><img src="{{ item.photo_url }}" alt="" class="mt-1 max-h-72 rounded-2xl"></a>{% endif %}
   </section>

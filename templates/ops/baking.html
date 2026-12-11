@@ -11,7 +11,7 @@
         {% for cake in cakes %}{% with item=cake.item order=cake.order %}
         <li class="bake{% if order.status == "ready" %} is-done{% endif %}">
           <span class="flood" data-look="{{ item.look }}"><img src="{% if item.design_image %}{{ item.design_image.url }}{% else %}{% cake_picture item.look item.is_slice %}{% endif %}" alt=""></span>
-          <div class="min-w-0"><p class="font-display text-xl font-semibold text-pandan">{{ item.quantity }} × {{ item.name }}</p>
+          <div class="min-w-0"><p class="font-display text-xl font-semibold text-berry">{{ item.quantity }} × {{ item.name }}</p>
             {% include "orders/_details.html" with design_name=item.design_name options=item.options message=item.message photo_url=item.photo_url %}
             {% if order.note %}<p class="note">{{ order.note }}</p>{% endif %}</div>
           <p class="order-row-end"><b>{{ order.start|time:"g:i A" }}</b><a href="{% url 'ops:board' %}?q={{ order.number }}" class="block underline">{{ order.number }}</a><span class="badge" data-status="{{ order.status }}">{{ order.get_status_display }}</span></p>

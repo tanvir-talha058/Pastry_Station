@@ -4,22 +4,22 @@
 {% if shop %}
 <style>
   .dashboard #content { width: auto; max-width: 1180px; }
-  .shop { --line: rgb(47 93 80 / .18); color: #40382f; margin-bottom: 36px; }
-  .shop h2 { margin: 32px 0 12px; padding: 0; font-size: 18px; font-weight: 600; color: #2f5d50; background: none; text-transform: none; letter-spacing: 0; }
+  .shop { --line: rgb(92 18 40 / .18); color: #43262d; margin-bottom: 36px; }
+  .shop h2 { margin: 32px 0 12px; padding: 0; font-size: 18px; font-weight: 600; color: #7d1136; background: none; text-transform: none; letter-spacing: 0; }
   .shop-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
   .shop-tiles > div { padding: 16px 18px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
-  .shop-tiles b { display: block; margin-top: 4px; font-size: 26px; line-height: 1.15; color: #2f5d50; }
-  .shop-tiles .key { background: #2f5d50; color: #fff; } .shop-tiles .key b { color: #fff; }
-  .shop-tiles .bad b { color: #933a57; }
+  .shop-tiles b { display: block; margin-top: 4px; font-size: 26px; line-height: 1.15; color: #7d1136; }
+  .shop-tiles .key { background: #7d1136; color: #fff; } .shop-tiles .key b { color: #fff; }
+  .shop-tiles .bad b { color: #b03a00; }
   .shop-go { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-  .shop-go a:is(:link, :visited) { padding: 11px 18px; font-weight: 600; color: #2f5d50; background: #fff; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; }
-  .shop-go a:first-child:is(:link, :visited) { color: #fff; background: #b24c6b; border-color: #b24c6b; }
-  .shop-go a:hover { border-color: #2f5d50; }
+  .shop-go a:is(:link, :visited) { padding: 11px 18px; font-weight: 600; color: #7d1136; background: #fff; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; }
+  .shop-go a:first-child:is(:link, :visited) { color: #fff; background: #be1250; border-color: #be1250; }
+  .shop-go a:hover { border-color: #7d1136; }
   .shop-jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-  .shop-jobs a:is(:link, :visited) { display: block; padding: 14px 18px; color: #40382f; background: #fff; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; }
-  .shop-jobs a:hover { border-color: #2f5d50; background: #eff5f0; }
-  .shop-jobs b { display: block; font-size: 15px; color: #2f5d50; }
-  html[data-theme="dark"] .shop { color: #40382f; }
+  .shop-jobs a:is(:link, :visited) { display: block; padding: 14px 18px; color: #43262d; background: #fff; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; }
+  .shop-jobs a:hover { border-color: #7d1136; background: #fdf1f5; }
+  .shop-jobs b { display: block; font-size: 15px; color: #7d1136; }
+  html[data-theme="dark"] .shop { color: #43262d; }
 </style>
 <section class="shop">
   <div class="shop-tiles">

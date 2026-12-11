@@ -15,7 +15,7 @@
     <div class="panel"><dt>{% translate "Average order" %}</dt><dd>৳{{ average|floatformat:"0g" }}</dd></div>
   </dl>
   <section class="panel">
-    <div class="flex flex-wrap items-center gap-3"><h2 id="chart-title" class="text-2xl font-bold text-pandan">{% translate "By day ordered" %}</h2>
+    <div class="flex flex-wrap items-center gap-3"><h2 id="chart-title" class="text-2xl font-bold text-berry">{% translate "By day ordered" %}</h2>
       <div class="ml-auto flex gap-2"><button type="button" class="ops-chip" data-metric="sales" aria-pressed="true">{% translate "Sales" %}</button><button type="button" class="ops-chip" data-metric="orders" aria-pressed="false">{% translate "Orders" %}</button></div></div>
     <div id="chart" class="chart" tabindex="0" role="img" aria-labelledby="chart-title" data-orders="{% translate 'Orders' %}" data-sales="{% translate 'Sales' %}"></div>
     {{ chart|json_script:"chart-data" }}

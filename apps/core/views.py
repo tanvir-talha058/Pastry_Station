@@ -6,7 +6,8 @@ from django.views.generic import TemplateView
 
 from apps.catalogue.models import Design
 from apps.catalogue.selectors import designs_on_cakes, products_on_sale
-from apps.orders.selectors import reviews_of
+from apps.catalogue.views import for_preview
+from apps.orders.selectors import best_seller, reviews_of
 
 from .models import Page, PickupPoint
 from .selectors import active_cities
@@ -19,11 +20,25 @@ class HomeView(TemplateView):
     def get_context_data(self, **kwargs):
         products = list(products_on_sale())
         designs = designs_on_cakes(products)
+        first = next(
+            (p for p in products if p.look == "strawberry"), products[0] if products else None
+        )
+        cities = active_cities()
         used = {design.occasion for design in designs}
         return super().get_context_data(
-            cities=active_cities(),
+            cities=cities,
+            place_names=", ".join(city.name for city in cities),
+            first=first,
+            popular=best_seller(),
             products=products,
             designs=designs[:5],
+            kitchen={
+                "cakes": {
+                    p.look: {"url": p.get_absolute_url(), "price": float(p.sizes[0].price)}
+                    for p in products
+                },
+                "designs": [for_preview(design) for design in designs if design.decoration],
+            },
             occasions=[choice for choice in Design.Occasion if choice in used],
             pickups=PickupPoint.objects.filter(is_active=True, hub__is_active=True),
             notice=get_setting("default_lead_time_hours", 24),

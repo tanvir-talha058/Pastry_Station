@@ -1027,3 +1027,88 @@ msgstr "এই সময়ে আপনাকে কোনো পেমেন�
 
 msgid "Paid to vendor"
 msgstr "ভেন্ডরকে দেওয়া"
+
+msgid "Home"
+msgstr "হোম"
+
+msgid "Order now"
+msgstr "অর্ডার করুন"
+
+msgid "Sweet moments. Made better."
+msgstr "মিষ্টি মুহূর্ত, আরও সুন্দর।"
+
+msgid "Dream cake"
+msgstr "স্বপ্নের কেক"
+
+msgid "Freshly baked, beautifully crafted, just for you."
+msgstr "তাজা বেক করা, যত্নে সাজানো, শুধু আপনার জন্য।"
+
+msgid "See it in 3D"
+msgstr "থ্রিডিতে দেখুন"
+
+msgid "Our delicious collection"
+msgstr "আমাদের মজার সব কেক"
+
+msgid "Previous cake"
+msgstr "আগের কেক"
+
+msgid "Next cake"
+msgstr "পরের কেক"
+
+msgid "Popular"
+msgstr "জনপ্রিয়"
+
+msgid "Baked fresh for each order"
+msgstr "প্রতিটি অর্ডারে তাজা বেক"
+
+#, python-format
+msgid "Delivered in %(places)s"
+msgstr "%(places)s-এ ডেলিভারি"
+
+msgid "No account needed"
+msgstr "অ্যাকাউন্ট লাগবে না"
+
+msgid "Made with love"
+msgstr "ভালোবাসায় তৈরি"
+
+msgid "Pause motion"
+msgstr "নড়াচড়া থামান"
+
+msgid "Play motion"
+msgstr "নড়াচড়া চালু করুন"
+
+msgid "Watch it being made"
+msgstr "তৈরি হতে দেখুন"
+
+msgid "Watch your cake being made"
+msgstr "আপনার কেক তৈরি হতে দেখুন"
+
+msgid "Choose a cake and our baker gets to work."
+msgstr "একটি কেক বেছে নিন, আমাদের বেকার কাজ শুরু করবেন।"
+
+msgid "Play"
+msgstr "চালু করুন"
+
+msgid "Pause"
+msgstr "থামান"
+
+msgid "Skip"
+msgstr "এড়িয়ে যান"
+
+msgid "Make it again"
+msgstr "আবার বানান"
+
+msgid "Happy birthday Mitu"
+msgstr "শুভ জন্মদিন মিতু"
+
+msgid "Sponge"
+msgstr "স্পঞ্জ"
+
+msgid "Icing"
+msgstr "আইসিং"
+
+msgid "Cream"
+msgstr "ক্রিম"
+
+msgid "Message"
+msgstr "বার্তা"

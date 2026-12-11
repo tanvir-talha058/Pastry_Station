@@ -20,7 +20,7 @@ const FLAVOURS = {
 const HEIGHT = 0.86;
 const WEDGE = (Math.PI * 2) / 8;
 const ROSETTES = 16;
-const still = matchMedia("(prefers-reduced-motion: reduce)");
+export const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 /* Always the same scatter, so a cake looks the same each time it is drawn. */
 function randomiser(seed) {
@@ -132,7 +132,7 @@ function dripGeometry(from, length) {
 }
 
 /* A dollop of cream from a star nozzle. */
-function rosetteGeometry() {
+export function rosetteGeometry() {
   const profile = [];
   for (let i = 0; i <= 22; i++) {
     const t = i / 22;
@@ -170,7 +170,7 @@ function wrap(text) {
   return lines;
 }
 
-class Scene {
+export class Scene {
   constructor(renderer) {
     this.renderer = renderer;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -259,7 +259,7 @@ class Scene {
         mesh.rotation.y = a;
         mesh.castShadow = mesh.receiveShadow = true;
         this.home(a).add(mesh);
-        if (dab) this.dabs.push(mesh);
+        (dab ? this.dabs : this.pearls).push(mesh);
       }
     };
     around(ROSETTES, 0.83, HEIGHT + 0.005, rosette, true);
@@ -432,7 +432,7 @@ class Scene {
   }
 }
 
-function renderer(extra) {
+export function renderer(extra) {
   return new THREE.WebGLRenderer({ antialias: true, alpha: true, ...extra });
 }
 

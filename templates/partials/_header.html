@@ -1,0 +1,15 @@
+{% load i18n customise %}{% shop_menu as menu %}{% with at=request.resolver_match.url_name %}<header class="h-top">
+  <a href="{% url 'home' %}" class="h-logo"><svg viewBox="0 0 48 52" aria-hidden="true"><circle cx="24" cy="7" r="4.5" fill="currentColor"/><path d="M8 26c-4-1-5-7 0-8 0-7 8-10 16-7 8-3 16 0 16 7 5 1 4 7 0 8z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M8 30h32l-4 19H12z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m18 31 2 17m10-17-2 17M24 31v17" stroke="currentColor" stroke-width="2.5"/></svg><span>{% translate "Pastry Station" %}</span></a>
+  <nav class="h-nav" aria-label="{% translate 'Main' %}">
+    <a href="{% url 'home' %}"{% if at == "home" %} aria-current="page"{% endif %}>{% translate "Home" %}</a>
+    <div class="h-drop"><a href="{% url 'home' %}#cakes"{% if at == "product" %} aria-current="page"{% endif %}>{% translate "Cakes" %}<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a><ul>{% for product in menu.products %}<li><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></li>{% endfor %}</ul></div>
+    <div class="h-drop"><a href="{% url 'designs' %}"{% if at == "designs" %} aria-current="page"{% endif %}>{% translate "Designs" %}<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a><ul>{% for o in menu.occasions %}<li><a href="{% url 'designs' %}?occasion={{ o.value }}">{{ o.label }}</a></li>{% endfor %}</ul></div>
+    <a href="{% url 'home' %}#how">{% translate "How to order" %}</a>
+    <a href="{% url 'find' %}"{% if at == "find" %} aria-current="page"{% endif %}>{% translate "Find your order" %}</a>
+  </nav>
+  <div class="h-end">
+    {% include "partials/_language_switcher.html" %}
+    <a href="{% url 'basket' %}" class="h-cart" aria-label="{% translate 'Basket' %}{% if basket_count %} ({{ basket_count }}){% endif %}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l2.5 12.5h11L21 7H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span>{{ basket_count }}</span></a>
+    <a href="{% url 'home' %}#cakes" class="h-btn h-btn-top">{% translate "Order now" %}<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+  </div>
+</header>{% endwith %}
