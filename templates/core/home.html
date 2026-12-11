@@ -1,33 +1,37 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block content %}
-<section class="relative overflow-hidden bg-water">
-  <div class="mx-auto grid max-w-6xl items-center gap-4 px-5 pt-12 md:min-h-[34rem] md:grid-cols-2 md:py-16">
+<section id="stage" class="bg-water transition-colors duration-500">
+  <div class="mx-auto grid max-w-6xl items-center gap-8 px-5 py-8 md:min-h-[38rem] md:grid-cols-[5fr_6fr]">
+    <div id="cake" class="mx-auto w-full max-w-90 md:order-last md:max-w-150"></div>
     <div>
-      <h1 class="max-w-[14ch] text-5xl leading-[1.05] font-bold text-balance text-pandan md:text-7xl">{% translate "Coconut cakes, baked to order" %}</h1>
+      <h1 class="max-w-[14ch] text-4xl leading-[1.08] font-bold text-balance text-pandan md:text-5xl">{% translate "Coconut cakes, baked to order" %}</h1>
       <p class="mt-5 max-w-[42ch] text-lg">{% translate "Choose a flavour, a weight and a message. Collect it or have it delivered." %}</p>
+      {# These become catalogue products in S1. #}
+      <form id="flavours" class="mt-6">
+        <fieldset>
+          <legend class="mb-2 font-semibold">{% translate "Flavour" %}</legend>
+          <div class="flex flex-wrap gap-2">
+            {% translate "Premium Coconut" as coconut %}{% translate "Creamy" as creamy %}{% translate "Pandan" as pandan %}{% translate "Chocolate" as chocolate %}{% translate "Vanilla" as vanilla %}
+            {% include "partials/_choice.html" with name="flavour" value="coconut" label=coconut checked=True %}
+            {% include "partials/_choice.html" with name="flavour" value="creamy" label=creamy %}
+            {% include "partials/_choice.html" with name="flavour" value="pandan" label=pandan %}
+            {% include "partials/_choice.html" with name="flavour" value="chocolate" label=chocolate %}
+            {% include "partials/_choice.html" with name="flavour" value="vanilla" label=vanilla %}
+          </div>
+        </fieldset>
+      </form>
       {% if cities %}
-      <h2 class="mt-8 text-lg font-semibold">{% translate "Where we deliver" %}</h2>
-      <ul class="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-lg">
+      <h2 class="mt-7 text-lg font-semibold text-pandan">{% translate "Where we deliver" %}</h2>
+      <ul class="mt-1 flex flex-wrap gap-x-6 text-lg">
         {% for city in cities %}<li>{{ city.name }}</li>{% endfor %}
       </ul>
       {% endif %}
-      <p class="mt-8 font-semibold text-icing-dark">{% translate "Online ordering is not open yet." %}</p>
+      <p class="mt-7 font-semibold text-icing-dark">{% translate "Online ordering is not open yet." %}</p>
     </div>
-    {# A coconut cake from above, one slice pulled out: cakes are sold whole or by the slice. #}
-    <svg viewBox="-110 -110 240 220" class="mx-auto -mb-16 w-full max-w-md md:mb-0 md:max-w-none md:scale-115" aria-hidden="true">
-      <g id="cake">
-        <path d="M0 0 L100 0 A100 100 0 1 1 50 -86.6 Z" fill="var(--color-pandan)"/>
-        <path d="M0 0 L92 0 A92 92 0 1 1 46 -79.7 Z" fill="var(--color-coconut)"/>
-        <circle r="70" fill="none" stroke="var(--color-water)" stroke-width="10" stroke-dasharray="3 9" pathLength="300"/>
-        <path d="M0 0 L100 0 L50 -86.6 Z" fill="var(--color-water)"/>
-        <path d="M40 -69.3 L50 -86.6 A100 100 0 0 1 100 0 L80 0 Z" fill="var(--color-water)"/>
-      </g>
-      <g transform="translate(21 -12)">
-        <path d="M0 0 L100 0 A100 100 0 0 0 50 -86.6 Z" fill="var(--color-pandan)"/>
-        <path d="M0 0 L92 0 A92 92 0 0 0 46 -79.7 Z" fill="var(--color-coconut)"/>
-        <circle cx="62" cy="-36" r="9" fill="var(--color-icing)"/>
-      </g>
-    </svg>
   </div>
 </section>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/cake.js' %}"></script>
+<script src="{% static 'js/home.js' %}"></script>
 {% endblock %}

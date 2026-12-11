@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pastry Station prototype</title>
+<meta name="claude:search" content="Clickable prototype of the Pastry Station cake shop. Design a cake, add it to the cart, check out, track the order, and work the staff order queue. Clean white layout with one large animated cake.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700&family=Hind+Siliguri:wght@400;500;600&display=swap">
+<style>
+/* VOICE: calm, exact, a little playful. IDEA: a cake being decorated while you watch.
+   PICTURE: one large cake from above that answers every choice.
+   COLOUR: white and pandan green, icing pink for actions, a flat tint per flavour. TYPE: Baloo Da 2, Hind Siliguri.
+   LAYOUT: cake and controls, nothing else. */
+:root{color-scheme:light;--ink:#2b211c;--soft:#6b5d55;--green:#0e4b34;--pink:#c4185a;--line:#e4e4df;--tint:#d8edd6;--ease:cubic-bezier(.3,1.3,.5,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Hind Siliguri",sans-serif;overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
+h1,h2,h3{font-family:"Baloo Da 2",sans-serif;color:var(--green);line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:26px}h3{font-size:20px}p{margin:0;max-width:62ch}
+button,input,select,textarea{font:inherit;color:inherit}a{color:var(--green)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{width:min(1180px,100% - 36px);margin-inline:auto}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding-block:12px}
+nav{display:flex;flex-wrap:wrap;gap:0 20px;margin-left:auto}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500;color:var(--ink);background:linear-gradient(var(--pink),var(--pink)) 0 80%/0 2px no-repeat;transition:background-size .25s}
+nav a:hover,nav a[aria-current]{background-size:100% 2px}
+.logo{font:700 25px "Baloo Da 2",sans-serif;text-decoration:none}
+#count{min-width:1.5em;margin-left:6px;border-radius:99px;background:var(--pink);color:#fff;text-align:center;font-size:14px;font-weight:600}
+main{flex:1;outline:0}
+.btn{min-height:50px;padding:0 26px;border:0;border-radius:99px;background:var(--pink);color:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .2s var(--ease),background .2s}
+.btn:hover{background:#9c0f45}.btn:active{transform:scale(.96)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.alt{background:none;color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}.btn.alt:hover{background:var(--green);color:#fff}
+.link{border:0;background:none;padding:0;min-height:44px;color:var(--green);text-decoration:underline;text-underline-offset:4px;cursor:pointer;justify-self:start}
+.stage{background:var(--tint);transition:background .6s}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:30px;align-items:center;min-height:min(680px,calc(100dvh - 70px));padding-block:30px}
+.pic{width:100%;view-transition-name:cake}.hero .pic{max-width:600px;justify-self:center}
+.stack{display:grid;gap:22px;justify-items:start}
+.opts{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
+.opts legend,.f>span,.lab{font-weight:600;margin-bottom:6px;padding:0;display:block}
+.opts label{position:relative}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts label span{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 17px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px #cfd3cb;transition:background .2s,color .2s,transform .25s var(--ease)}
+.opts input:checked+span{background:var(--green);color:#fff;box-shadow:none}
+.opts input:focus-visible+span{outline:3px solid var(--pink);outline-offset:2px}
+.opts input:disabled{cursor:not-allowed}.opts input:disabled+span{background:#f1f1ee;color:#6f6f6b;text-decoration:line-through}
+.opts label:active span{transform:scale(.95)}.opts i{width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 1px #0003}
+.sec{padding-block:clamp(36px,5vw,68px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:34px 26px;margin-top:26px}
+.card{text-decoration:none;color:inherit}
+.card div{padding:26px;border-radius:22px;background:var(--t);margin-bottom:12px;transition:border-radius .4s var(--ease)}
+.card .cake{transition:transform .5s var(--ease)}.card:hover .cake{transform:rotate(24deg) scale(1.05)}.card:hover div{border-radius:50%}
+.tools{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:end;margin-top:20px}
+.f{display:block}.t{width:100%;min-height:48px;padding:10px 14px;border:1px solid #8d948a;border-radius:12px;background:#fff}
+.bad{border-color:var(--pink)}.err{color:#9c0f45;font-weight:500}
+.make{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);min-height:calc(100dvh - 70px)}
+.make .stage{display:grid;justify-items:center;align-items:start;padding:clamp(24px,5vw,64px)}.make .pic{max-width:540px;position:sticky;top:40px}
+.make form{padding:36px clamp(18px,3vw,44px) 0;display:grid;gap:22px;align-content:start}
+.price{font:700 40px/1 "Baloo Da 2",sans-serif;color:var(--green);font-variant-numeric:tabular-nums}
+.bar{position:sticky;bottom:0;background:#fff;padding-block:14px;display:flex;justify-content:space-between;align-items:center;gap:14px;border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:48px;margin-top:26px;align-items:start}
+.sum{background:var(--tint);border-radius:22px;padding:24px;position:sticky;top:20px;display:grid;gap:10px}
+.row{display:flex;justify-content:space-between;gap:14px}.num,.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.line{display:grid;grid-template-columns:92px 1fr auto;gap:18px;align-items:center;padding-block:16px;border-bottom:1px solid var(--line)}
+.qty{display:inline-flex;align-items:center;gap:4px}.qty button{width:44px;height:44px;border:0;border-radius:50%;background:#eef2ec;font-size:21px;cursor:pointer}.qty output{min-width:1.8em;text-align:center}
+.part{display:grid;gap:14px;padding-block:24px;border-bottom:1px solid var(--line)}.part:first-child{padding-top:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gap{display:grid;gap:14px}.soft{color:var(--soft)}.tick{display:flex;gap:12px;align-items:center;min-height:44px}
+input[type=checkbox]{width:21px;height:21px;flex:none;accent-color:var(--green)}
+.time{list-style:none;margin:26px 0;padding:0}
+.time li{position:relative;padding:0 0 26px 42px;color:var(--soft);transition:color .4s}
+.time li::before{content:"";position:absolute;left:3px;top:4px;width:18px;height:18px;border-radius:50%;background:#e2e6df;z-index:1;transition:background .5s,transform .5s var(--ease)}
+.time li::after{content:"";position:absolute;left:11px;top:12px;bottom:-6px;width:2px;background:linear-gradient(var(--green),var(--green)) 0 0/100% 0 no-repeat #e2e6df;transition:background-size .6s}
+.time li:last-child::after{display:none}.time .done{color:var(--ink)}.time .done::before{background:var(--green)}.time .done::after{background-size:100% 100%}
+.time .here{color:var(--ink);font-weight:600}.time .here::before{background:var(--pink);transform:scale(1.25)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:18px}th{text-align:left;font-weight:600;color:var(--soft)}td,th{padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}
+tbody tr[data-id]{cursor:pointer;transition:background .2s}tbody tr[data-id]:hover{background:#f4f8f2}.r{text-align:right}
+.tag{padding:3px 11px;border-radius:99px;background:#e9efe6;white-space:nowrap;font-size:15px}.hot{background:#fbdde2;color:#84103d}
+dialog{border:0;padding:30px;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(440px,100%);max-width:none;transform:translateX(100%);transition:transform .35s,overlay .35s allow-discrete,display .35s allow-discrete}
+dialog[open]{transform:none}@starting-style{dialog[open]{transform:translateX(100%)}}dialog::backdrop{background:#0e4b3466}
+#toast{position:fixed;left:50%;bottom:24px;max-width:calc(100% - 36px);translate:-50% 120px;background:var(--green);color:#fff;padding:12px 22px;border-radius:99px;transition:translate .4s var(--ease),visibility .4s;visibility:hidden;z-index:9}#toast.on{translate:-50% 0;visibility:visible}
+footer{background:var(--green);color:#fff}footer .wrap{padding-block:26px}
+::view-transition-group(cake){animation-duration:.5s;animation-timing-function:cubic-bezier(.3,1.1,.5,1)}
+@media(max-width:820px){.hero,.make,.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:0}.hero .pic{order:-1;max-width:360px}.make .pic{position:static;max-width:320px}.sum{position:static}nav{margin-left:0;gap:0 16px}}
+@media(max-width:600px){.line{grid-template-columns:66px 1fr}.line .end{grid-column:2}.pair{grid-template-columns:1fr}.hide{display:none}nav{width:100%;justify-content:space-between;gap:0 8px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,::before,::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="wrap"><a class="logo" href="#home">Pastry Station</a><nav aria-label="Main"><a href="#cakes">Cakes</a><a href="#order">Track order</a><a href="#account">Account</a><a href="#ops">Staff</a><a href="#cart">Cart<span id="count">0</span></a></nav></div></header>
+<main id="main" tabindex="-1"></main>
+<footer><div class="wrap">Prototype for approval. Orders are not real. Prices for 2 lb, 3 lb, extras and delivery are samples.</div></footer>
+<dialog id="drawer" aria-label="Order"></dialog><div id="toast" role="status"></div>
+<script src="cake.js"></script>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],main=$('#main'),F=CAKE_FLAVOURS;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),tk=n=>'৳ '+n.toLocaleString('en-IN');
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const std={slice:150,'1 lb':1200,'2 lb':2350,'3 lb':3450};
+const CAKES=[
+ {id:'coconut',name:'Premium Coconut',text:'Coconut sponge, coconut cream and fresh flakes.',p:{slice:130,'1 lb':1000,'2 lb':1950,'3 lb':2850}},
+ {id:'creamy',name:'Creamy',text:'Soft sponge under whipped cream.',p:std},
+ {id:'pandan',name:'Pandan',text:'Pandan leaf sponge, green all the way through.',p:std},
+ {id:'chocolate',name:'Chocolate',text:'Dark cocoa sponge and chocolate cream.',p:std},
+ {id:'vanilla',name:'Vanilla',text:'Plain vanilla, done carefully.',p:std}];
+const SCALE={slice:1,'1 lb':.78,'2 lb':.9,'3 lb':1.02},cakeOf=id=>CAKES.find(c=>c.id===id);
+const ZONES={Dhaka:['Gulshan','Dhanmondi','Mirpur','Uttara'],Tangail:['Tangail Sadar']},FEE=100;
+const STEPS=['Received','Confirmed','In preparation','Quality check','Ready','Out for delivery','Delivered'];
+const CHECKS=['Flavour','Weight','Design','Message','Freshness','Packaging','Accessories','Final photo taken'];
+let cart=[],pick='coconut',stage=2,draft={};
+let placed={id:'PS-1042',total:2450,paid:1225,items:'Pandan, 2 lb',when:'Tomorrow, 4 to 6 pm',how:'Delivery to Dhanmondi, Dhaka'};
+const queue=[
+ {id:'PS-1042',who:'Nusrat Jahan',what:'Pandan, 2 lb',city:'Dhaka',src:'Website',due:'4 pm',s:'In preparation'},
+ {id:'PS-1043',who:'Rafiq Hasan',what:'Premium Coconut, 1 lb',city:'Dhaka',src:'Facebook',due:'4 pm',s:'Received'},
+ {id:'PS-1044',who:'Mim Akter',what:'Chocolate, 3 lb',city:'Tangail',src:'Phone',due:'6 pm',s:'Quality check'},
+ {id:'PS-1045',who:'Delta Office',what:'20 vanilla slices',city:'Dhaka',src:'Corporate',due:'6 pm',s:'Confirmed'},
+ {id:'PS-1046',who:'Sadia Islam',what:'Creamy, 1 lb',city:'Tangail',src:'WhatsApp',due:'8 pm',s:'Ready'}];
+let nextId=1047;
+const tint=id=>document.documentElement.style.setProperty('--tint',F[id].tint);
+const unit=o=>cakeOf(o.f).p[o.w]+(o.w==='slice'?0:(o.topper?150:0)+o.candles*10);
+const sub=()=>cart.reduce((n,o)=>n+unit(o)*o.q,0);
+const size=o=>o.w==='slice'?'slice':o.w;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)};
+const badge=b=>{const el=$('#count');el.textContent=cart.reduce((n,o)=>n+o.q,0);if(b&&!calm.matches)el.animate([{transform:'scale(1)'},{transform:'scale(1.7)'},{transform:'scale(1)'}],{duration:450,easing:'ease-out'})};
+const radios=(name,legend,list,on)=>`<fieldset class="opts"><legend>${legend}</legend>${list.map(x=>{const o=typeof x==='string'?{v:x,t:x}:x;return`<label><input type="radio" name="${name}" value="${o.v}" ${o.v===on?'checked':''} ${o.off?'disabled':''}><span>${o.dot?`<i style="background:${o.dot}"></i>`:''}${o.t}</span></label>`}).join('')}</fieldset>`;
+const flavours=on=>radios('f','Flavour',CAKES.map(c=>({v:c.id,t:c.name,dot:F[c.id].top})),on);
+const field=(name,label,extra='')=>`<label class="f"><span>${label}</span><input class="t" name="${name}" ${extra}></label>`;
+const art=o=>`data-cake="${esc(JSON.stringify({flavour:o.f,shape:o.shape||'round',slice:o.w==='slice',message:o.msg||'',candles:o.candles||0,topper:!!o.topper}))}"`;
+const draw=()=>$$('[data-cake]').forEach(el=>makeCake(el,JSON.parse(el.dataset.cake)));
+const roll=(el,to)=>{const from=+(el.dataset.n||to);el.dataset.n=to;if(calm.matches||from===to){el.textContent=tk(to);return}
+ const t0=performance.now(),go=t=>{if(+el.dataset.n!==to)return;const k=Math.min(1,Math.max(0,(t-t0)/400));el.textContent=tk(Math.round(from+(to-from)*(1-(1-k)**3)));if(k<1)requestAnimationFrame(go)};requestAnimationFrame(go)};
+
+const V={
+home(){tint(pick);
+ main.innerHTML=`<section class="stage"><div class="wrap hero"><div class="stack"><h1>Coconut cakes, baked to order</h1><p>Choose a flavour, a weight and a message. Collect it or have it delivered in Dhaka and Tangail.</p><form>${flavours(pick)}</form><a class="btn" href="#cake">Design this cake</a></div><div class="pic"></div></div></section>
+ <section class="sec"><div class="wrap"><h2>Every cake</h2><div class="grid" id="g"></div></div></section>`;
+ const c=makeCake($('.pic'),{flavour:pick,drag:true});
+ $('form').onchange=e=>{pick=e.target.value;tint(pick);c.set({flavour:pick})};grid(CAKES)},
+cakes(){
+ main.innerHTML=`<section class="sec"><div class="wrap"><h1>Cakes</h1><div class="tools"><label class="f"><span>Search</span><input class="t" id="q" type="search" placeholder="Try pandan"></label>${radios('kind','Show',[{v:'1 lb',t:'Whole cakes'},{v:'slice',t:'Slices'}],'1 lb')}</div><div class="grid" id="g"></div></div></section>`;
+ const go=()=>{const q=$('#q').value.trim().toLowerCase();grid(CAKES.filter(c=>(c.name+' '+c.text).toLowerCase().includes(q)),$('[name=kind]:checked').value)};
+ $('.tools').oninput=go;go()},
+cake(){const o={w:'1 lb',shape:'round',msg:'',candles:0,topper:false,note:'',...draft,f:pick,q:1};
+ main.innerHTML=`<div class="make"><div class="stage"><div class="pic"></div></div><form novalidate><div><h1 id="nm"></h1><p class="soft" id="tx"></p></div>${flavours(o.f)}${radios('w','Size',[{v:'slice',t:'Slice'},'1 lb','2 lb','3 lb'],o.w)}
+ <div id="whole" class="gap">${radios('shape','Shape',[{v:'round',t:'Round'},{v:'square',t:'Square'}],o.shape)}${field('msg','Message on the cake',`maxlength="28" placeholder="Happy birthday, শুভ জন্মদিন" value="${esc(o.msg)}"`)}
+ <div class="pair"><div><span class="lab" id="cl">Candles</span><div class="qty" role="group" aria-labelledby="cl"><button type="button" data-c="-1" aria-label="Fewer candles">−</button><output id="cn"></output><button type="button" data-c="1" aria-label="More candles">+</button></div></div>${radios('topper','Star topper',[{v:'no',t:'No'},{v:'yes',t:'Yes'}],o.topper?'yes':'no')}</div></div>
+ <label class="f"><span>Note for the baker</span><textarea class="t" name="note" rows="2">${esc(o.note)}</textarea></label>
+ <p class="soft">Contains wheat, milk and egg. Needs 24 hours' notice.</p><button type="button" class="link" id="quote">Ask for a quote on a special design</button>
+ <div class="bar"><output class="price"></output><button class="btn">Add to cart</button></div></form></div>`;
+ const c=makeCake($('.pic'),{flavour:o.f,drag:true}),form=$('form');
+ const up=()=>{const k=cakeOf(o.f);pick=o.f;draft={...o};tint(o.f);$('#nm').textContent=k.name;$('#tx').textContent=k.text;$('#cn').textContent=o.candles;$('#whole').style.display=o.w==='slice'?'none':'';c.set({flavour:o.f,shape:o.shape,scale:SCALE[o.w],slice:o.w==='slice',message:o.msg,candles:o.candles,topper:o.topper});roll($('.price'),unit(o))};
+ form.oninput=e=>{const n=e.target.name,v=e.target.value;o[n]=n==='topper'?v==='yes':v;up()};
+ form.onclick=e=>{const d=e.target.dataset.c;if(d){o.candles=Math.max(0,Math.min(12,o.candles+ +d));up()}};
+ $('#quote').onclick=()=>toast('Quote requested. We will call you.');
+ form.onsubmit=e=>{e.preventDefault();cart.push({...o});draft={};badge(1);toast(`${cakeOf(o.f).name} added to cart`);if(!calm.matches)$('.pic').animate([{transform:'none',opacity:1},{transform:'translate(30%,-45%) scale(.12)',opacity:0,offset:.6},{transform:'scale(.9)',opacity:0,offset:.61},{transform:'none',opacity:1}],{duration:900,easing:'ease-in-out'})};up()},
+cart(){
+ if(!cart.length){main.innerHTML=`<section class="sec"><div class="wrap stack"><h1>Your cart is empty</h1><p>Pick a flavour and it will wait for you here.</p><a class="btn" href="#cakes">See the cakes</a></div></section>`;return}
+ main.innerHTML=`<section class="sec"><div class="wrap"><h1>Cart</h1><div class="two"><div>${cart.map((o,i)=>`<div class="line"><div ${art(o)}></div><div><h3>${cakeOf(o.f).name}</h3><p class="soft">${o.w==='slice'?'Slice':o.w+', '+o.shape}${o.msg&&o.w!=='slice'?`, “${esc(o.msg)}”`:''}</p><button class="link" data-x="${i}">Remove</button></div><div class="end"><div class="qty"><button data-q="${i},-1" aria-label="One fewer">−</button><output>${o.q}</output><button data-q="${i},1" aria-label="One more">+</button></div><div class="num r">${tk(unit(o)*o.q)}</div></div></div>`).join('')}</div><div class="sum"><div class="row"><span>Items</span><b>${tk(sub())}</b></div><p class="soft">Delivery is added at checkout.</p><a class="btn" href="#checkout">Check out</a></div></div></div></section>`;
+ draw();main.onclick=e=>{const{x,q}=e.target.dataset;if(x)cart.splice(+x,1);else if(q){const[i,d]=q.split(',').map(Number);cart[i].q=Math.max(1,cart[i].q+d)}else return;badge();V.cart();if(q)$(`[data-q="${q}"]`).focus()}},
+checkout(){if(!cart.length)return V.cart();
+ const days=[1,2,3,4,5].map(n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','')});
+ const slots=['10 am to 12','12 to 2 pm','4 to 6 pm','6 to 8 pm'];
+ main.innerHTML=`<section class="sec"><div class="wrap"><h1>Check out</h1><form class="two" novalidate><div>
+ <div class="part"><h2>You</h2><div class="pair">${field('name','Your name','autocomplete="name"')}${field('phone','Mobile number','inputmode="tel" autocomplete="tel" placeholder="01712 345678"')}</div><p class="soft">We text a 6-digit code to this number before you pay.</p></div>
+ <div class="part"><h2>Where</h2>${radios('how','Getting it',[{v:'Delivery',t:'Deliver it'},{v:'Pickup',t:'I will collect it'}],'Delivery')}${radios('city','City',Object.keys(ZONES),'Dhaka')}<div id="addr"></div></div>
+ <div class="part"><h2>When</h2>${radios('day','Day',days,days[0])}<div id="slots"></div></div>
+ <div class="part"><h2>Payment</h2>${radios('pay','Pay now',[{v:'half',t:'Half now, half later'},{v:'full',t:'Everything now'}],'half')}${radios('by','With',['bKash','Nagad','Rocket','upay','Card'],'bKash')}<label class="tick"><input type="checkbox" name="ok">I accept the delivery and refund policy</label></div></div>
+ <div class="sum"><h3>Your order</h3><div id="tot" class="gap"></div><button class="btn">Place order</button><p class="err" role="alert"></p></div></form></div></section>`;
+ const form=$('form'),val=n=>form.elements[n]?.value||'';
+ const place=()=>{const c=val('city');$('#addr').innerHTML=val('how')==='Pickup'?`<p>Collect from <b>${c} Outlet</b>. No delivery fee.</p>`:`<div class="gap"><label class="f"><span>Area</span><select class="t" name="zone">${ZONES[c].map(z=>`<option>${z}</option>`).join('')}</select></label>${field('street','Address','autocomplete="street-address"')}${field('to','Who receives it, if not you')}</div>`};
+ const times=()=>{const i=days.indexOf(val('day'));$('#slots').innerHTML=radios('slot','Time',slots.map((s,k)=>(k+i)%4===0?{v:s,t:s+', full',off:1}:s))};
+ const totals=()=>{const d=val('how')==='Pickup'?0:FEE,t=sub()+d,now=val('pay')==='half'?Math.ceil(t/2):t;$('#tot').innerHTML=[['Items',sub()],['Delivery',d],['Total',t],['Pay now',now]].map(([a,b])=>`<div class="row"><span>${a}</span><b>${tk(b)}</b></div>`).join('');return{t,now}};
+ form.onchange=e=>{const n=e.target.name;if(n==='how'||n==='city')place();if(n==='day')times();totals()};
+ form.oninput=e=>{e.target.classList.remove('bad');$('.err').textContent=''};
+ form.onsubmit=e=>{e.preventDefault();const miss=[],flag=(n,m)=>{miss.push(m);form.elements[n].classList.add('bad')};
+  if(!val('name').trim())flag('name','your name');
+  if(!/^(\+?88)?01[3-9]\d{8}$/.test(val('phone').replace(/[\s-]/g,'')))flag('phone','a Bangladeshi mobile number');
+  if(val('how')!=='Pickup'&&!val('street').trim())flag('street','an address');
+  if(!val('slot'))miss.push('a time');if(!form.elements.ok.checked)miss.push('your acceptance of the policy');
+  if(miss.length){$('.err').textContent='Still needed: '+miss.join(', ')+'.';$('.bad')?.focus();return}
+  const{t,now}=totals(),id='PS-'+nextId++,items=cart.map(o=>`${o.q} × ${cakeOf(o.f).name}, ${size(o)}`).join('; ');
+  placed={id,total:t,paid:now,items,when:`${val('day')}, ${val('slot')}`,how:val('how')==='Pickup'?`Collect from ${val('city')} Outlet`:`Delivery to ${val('zone')}, ${val('city')}`};
+  queue.unshift({id,who:val('name'),what:items,city:val('city'),src:'Website',due:val('slot'),s:'Received'});
+  cart=[];stage=0;badge();location.hash='order'};place();times();totals()},
+order(){const steps=placed.how.startsWith('Collect')?[...STEPS.slice(0,5),'Ready for pickup','Picked up']:STEPS;
+ main.innerHTML=`<section class="sec"><div class="wrap"><h1>Order ${placed.id}</h1><div class="two"><div><p>${esc(placed.when)}. ${esc(placed.how)}.</p><ol class="time">${steps.map(s=>`<li>${s}</li>`).join('')}</ol><button class="btn alt" id="next">Show the next step</button></div><div class="sum"><h3>Invoice</h3><p>${esc(placed.items)}</p><div class="row"><span>Total</span><b>${tk(placed.total)}</b></div><div class="row"><span>Paid</span><b>${tk(placed.paid)}</b></div><div class="row"><span>Still to pay</span><b>${tk(placed.total-placed.paid)}</b></div><button class="link" id="help">Report a problem</button></div></div></div></section>`;
+ const up=()=>$$('.time li').forEach((l,i)=>{l.className=i<stage?'done':i===stage?'here':'';i===stage?l.setAttribute('aria-current','step'):l.removeAttribute('aria-current')});
+ $('#next').onclick=()=>{stage=(stage+1)%steps.length;up()};$('#help').onclick=()=>toast('Complaint opened. We will call you.');up()},
+account(){main.innerHTML=`<section class="sec"><div class="wrap"><h1>Nusrat Jahan</h1><p class="soft">Sample account</p><div class="two"><div><h2>Orders</h2><div class="scroll"><table><tbody>${[[placed.id,placed.items,placed.total],['PS-0988','Premium Coconut, 1 lb',1100],['PS-0911','Chocolate, 2 lb',2450]].map(([a,b,c],i)=>`<tr><td>${i?a:`<a href="#order">${a}</a>`}</td><td>${esc(b)}</td><td class="r num">${tk(c)}</td></tr>`).join('')}</tbody></table></div></div><div class="sum"><h3>Address</h3><p>House 12, Road 7, Dhanmondi, Dhaka</p><h3>Birthday</h3><p>Not added. We only use it if you say so.</p><label class="tick"><input type="checkbox">Send me offers by text</label></div></div></div></section>`},
+ops(){main.innerHTML=`<section class="sec"><div class="wrap"><h1>Today's orders</h1><div class="tools">${radios('city','City',['All','Dhaka','Tangail'],'All')}${radios('st','Stage',['All',...STEPS.slice(0,5)],'All')}</div><div class="scroll"><table><thead><tr><th>Order</th><th>Cake</th><th class="hide">Customer</th><th class="hide">From</th><th class="hide">City</th><th>Due</th><th>Stage</th></tr></thead><tbody></tbody></table></div></div></section>`;
+ const go=()=>{const c=$('[name=city]:checked').value,s=$('[name=st]:checked').value,l=queue.filter(o=>(c==='All'||o.city===c)&&(s==='All'||o.s===s));
+  $('tbody').innerHTML=l.map(o=>`<tr data-id="${o.id}"><td><button class="link num">${o.id}</button></td><td>${esc(o.what)}</td><td class="hide">${esc(o.who)}</td><td class="hide">${o.src}</td><td class="hide">${o.city}</td><td class="num">${esc(o.due)}</td><td><span class="tag ${o.s==='Quality check'?'hot':''}">${o.s}</span></td></tr>`).join('')||'<tr><td colspan="7">No orders at this stage.</td></tr>'};
+ $('.tools').onchange=go;$('tbody').onclick=e=>{const id=e.target.closest('tr')?.dataset.id;if(id)drawer(id,go)};go()}};
+
+function grid(list,w='1 lb'){const g=$('#g');g.innerHTML=list.map(c=>`<a class="card" href="#cake" data-f="${c.id}"><div style="--t:${F[c.id].tint}" ${art({f:c.id,w})}></div><h3>${c.name}</h3><span class="num">${tk(c.p[w])} ${w==='slice'?'a slice':'for 1 lb'}</span></a>`).join('')||'<p>No cake matches. Try another word.</p>';
+ draw();g.onclick=e=>{const a=e.target.closest('.card');if(a){pick=a.dataset.f;draft={w}}}}
+function drawer(id,done){const o=queue.find(x=>x.id===id),d=$('#drawer'),next=STEPS[STEPS.indexOf(o.s)+1],qc=o.s==='Quality check';
+ d.innerHTML=`<div class="stack"><h2>${o.id}</h2><p>${esc(o.what)} for ${esc(o.who)}. ${o.src}, ${o.city}, due ${esc(o.due)}.</p><span class="tag">${o.s}</span>${qc?`<div><h3>Quality check</h3>${CHECKS.map(c=>`<label class="tick"><input type="checkbox">${c}</label>`).join('')}<p class="soft">All eight must pass before the cake can leave.</p></div>`:''}${next?`<button class="btn" id="go" ${qc?'disabled':''}>Mark as ${next.toLowerCase()}</button>`:''}<button class="link" id="shut">Close</button></div>`;
+ d.onchange=()=>{$('#go').disabled=!$$('input',d).every(i=>i.checked)};
+ if(next)$('#go').onclick=()=>{o.s=next;d.close();done();toast(`${o.id} is now ${next.toLowerCase()}`)};
+ $('#shut').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.showModal()}
+function show(first){const name=location.hash.slice(1),v=Object.hasOwn(V,name)?name:'home';
+ const go=()=>{main.onclick=null;$('#drawer').close();V[v]();$$('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(first!==true)main.focus({preventScroll:true})};
+ document.startViewTransition&&first!==true&&!calm.matches?document.startViewTransition(go):go()}
+addEventListener('hashchange',show);show(true);
+}</script></body></html>

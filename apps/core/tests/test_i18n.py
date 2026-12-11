@@ -48,3 +48,14 @@ def test_home_lists_active_cities_in_current_language(client):
     html = client.get("/bn/").text
     assert "ঢাকা" in html
     assert "Closedville" not in html
+
+
+def test_home_shows_the_live_cake(client):
+    html = client.get("/bn/").text
+    assert "js/cake.js" in html
+    assert "প্রিমিয়াম কোকোনাট" in html
+
+
+def test_switcher_names_each_language_in_itself(client):
+    assert ">English</button>" in client.get("/bn/").text
+    assert ">বাংলা</button>" in client.get("/").text

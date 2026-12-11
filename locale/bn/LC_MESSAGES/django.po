@@ -35,3 +35,27 @@ msgstr "সঠিক বাংলাদেশি মোবাইল নম্ব
 
 msgid "The hub must be in the same city."
 msgstr "হাবটি একই শহরের হতে হবে।"
+
+msgid "Flavour"
+msgstr "ফ্লেভার"
+
+msgid "Premium Coconut"
+msgstr "প্রিমিয়াম কোকোনাট"
+
+msgid "Creamy"
+msgstr "ক্রিমি"
+
+msgid "Pandan"
+msgstr "পান্দান"
+
+msgid "Chocolate"
+msgstr "চকলেট"
+
+msgid "Vanilla"
+msgstr "ভ্যানিলা"
+
+msgid "This hub still serves zones or pickup points in another city."
+msgstr "এই হাব এখনো অন্য শহরের এলাকা বা পিকআপ পয়েন্টে সেবা দিচ্ছে।"
+
+msgid "mobile number"
+msgstr "মোবাইল নম্বর"
